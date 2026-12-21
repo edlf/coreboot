@@ -135,7 +135,9 @@ void set_power_limits(u8 power_limit_1_time,
 
 	/* Set long term power limit to TDP */
 	limit.lo = 0;
-	const unsigned int tdp_pl1_override = get_uint_option("tdp_pl1_override", conf->tdp_pl1_override);
+	/* A stored 0 means the board default, as if the option was never set */
+	const unsigned int tdp_pl1_override = get_uint_option("tdp_pl1_override", 0) ?:
+					      conf->tdp_pl1_override;
 	tdp_pl1 = tdp_pl1_override ? (tdp_pl1_override * power_unit) : tdp;
 	/* Validate against hardware limits */
 	if (min_power > 0 && tdp_pl1 < min_power) {
@@ -160,7 +162,8 @@ void set_power_limits(u8 power_limit_1_time,
 
 	/* Set short term power limit to 1.25 * TDP if no config given */
 	limit.hi = 0;
-	const unsigned int tdp_pl2_override = get_uint_option("tdp_pl2_override", conf->tdp_pl2_override);
+	const unsigned int tdp_pl2_override = get_uint_option("tdp_pl2_override", 0) ?:
+					      conf->tdp_pl2_override;
 	tdp_pl2 = tdp_pl2_override ? (tdp_pl2_override * power_unit) : ((tdp * 125) / 100);
 	/* Ensure PL2 isn't less than PL1 */
 	if (tdp_pl2 < tdp_pl1)
