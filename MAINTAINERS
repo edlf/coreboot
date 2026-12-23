@@ -219,6 +219,11 @@ M:	Angel Pons <th3fanbus@gmail.com>
 S:	Maintained
 F:	src/mainboard/asus/h61-series/
 
+ASUS LGA1700 SERIES MAINBOARDS
+M:	edlf <93866317+edlf@users.noreply.github.com>
+S:	Maintained
+F:	src/mainboard/asus/lga1700-series/
+
 ASUS P5QC PRO MAINBOARD & VARIANTS
 M:	Angel Pons <th3fanbus@gmail.com>
 R:	Stefan Ott <coreboot@desire.ch>
@@ -235,6 +240,11 @@ M:	Angel Pons <th3fanbus@gmail.com>
 M:	Vlado Cibic <vladocb@protonmail.com>
 S:	Maintained
 F:	src/mainboard/asus/p8x7x-series/
+
+ASUS PRIME N100I-D D4 MAINBOARD
+M:	edlf <93866317+edlf@users.noreply.github.com>
+S:	Maintained
+F:	src/mainboard/asus/prime-n100i-d-d4/
 
 
 

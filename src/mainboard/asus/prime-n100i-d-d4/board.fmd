@@ -1,0 +1,14 @@
+FLASH@0 0x1000000 {
+	BIOS@0x500000 0xb00000 {
+		RW_MRC_CACHE@0x0 0x10000
+		SMMSTORE(PRESERVE)@0x10000 0x80000
+		FMAP@0x90000 0x1000
+#if CONFIG_CONSOLE_SPI_FLASH
+		CONSOLE@0x91000 CONFIG_CONSOLE_SPI_FLASH_BUFFER_SIZE
+#endif
+		/* Serial number and UUID of the board, written at the factory */
+		VENDOR_DMI(PRESERVE)@0x180000 0x1000
+		/* On the next 64 KiB block, so that updating it never erases VENDOR_DMI */
+		COREBOOT(CBFS)@0x190000
+	}
+}

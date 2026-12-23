@@ -1,196 +1,63 @@
-coreboot README
-===============
+# coreboot
 
-coreboot is a Free Software project aimed at replacing the proprietary
-firmware (BIOS/UEFI) found in most computers. coreboot performs the
-required hardware initialization to configure the system, then passes
-control to a different executable, referred to in coreboot as the
-payload. Most often, the primary function of the payload is to boot the
-operating system (OS).
+This tree adds [coreboot](https://coreboot.org) support, with an edk2 (UEFI) payload and a setup menu,
+for:
 
-With the separation of hardware initialization and later boot logic,
-coreboot is perfect for a wide variety of situations. It can be used
-for specialized applications that run directly in the firmware, running
-operating systems from flash, loading custom bootloaders, or
-implementing firmware standards, like PC BIOS services or UEFI. This
-flexibility allows coreboot systems to include only the features
-necessary in the target application, reducing the amount of code and
-flash space required.
+| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | ROG STRIX B760-G GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 |
+|---|---|---|---|---|---|---|
+| Board directory (`src/mainboard/asus/`) | `prime-n100i-d-d4` | `lga1700-series`, variant `tuf-b760m-plus-d4` | `lga1700-series`, variant `rog-strix-b760-i` | `lga1700-series`, variant `rog-strix-b760-g` | `lga1700-series`, variant `prime-z790m-plus` | `lga1700-series`, variant `rog-strix-z690-a-d4` |
+| CPU | Intel N100, soldered (Alder Lake-N) | LGA1700 | LGA1700 | LGA1700 | LGA1700 | LGA1700 |
+| Memory | DDR4 SO-DIMM, one slot | DDR4 DIMM, four slots | DDR5 DIMM, two slots | DDR5 DIMM, four slots | DDR5 DIMM, four slots | DDR4 DIMM, four slots |
+| Vendor BIOS used as reference | 0405 | 1846 | 1840 and 1846 | 1846 | 1846 | 4601 and 4701 |
+| State | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing | Boots Linux and Windows, in testing | Boots Linux, in testing | Boots Linux, in testing |
 
+The upstream README is in [README_coreboot.md](README_coreboot.md). The boards also have pages
+with more detail: [PRIME N100I-D D4](Documentation/mainboard/asus/prime-n100i-d-d4.md),
+[TUF GAMING B760M-PLUS D4](Documentation/mainboard/asus/tuf-b760m-plus-d4.md),
+[ROG STRIX B760-I](Documentation/mainboard/asus/rog-strix-b760-i.md),
+[ROG STRIX B760-G](Documentation/mainboard/asus/rog-strix-b760-g.md),
+[PRIME Z790M-PLUS](Documentation/mainboard/asus/prime-z790m-plus.md) and
+[ROG STRIX Z690-A](Documentation/mainboard/asus/rog-strix-z690-a-d4.md).
 
-Source code
------------
+The LGA1700 boards share their code in `src/mainboard/asus/lga1700-series`. What differs is in
+`variants/<board>/`: the fan headers, onboard devices and menu texts (`include/variant/board.h`), pads,
+device tree, memory slots, Super I/O setup and flash map. The directory also has a draft for the
+[ROG STRIX Z790-I GAMING WIFI](Documentation/mainboard/asus/rog-strix-z790-i.md), which has never been booted.
 
-All source code for coreboot is stored in git. It is downloaded with
-the command:
+> **Before you flash:** read the whole chip with an external programmer and keep that file. It holds
+> the serial number, the UUID and the Intel ME data of your board, and nothing else does. A bad
+> image can only be repaired with an external programmer.
 
-`git clone https://review.coreboot.org/coreboot.git`.
+## Building
 
-Code reviews are done in [the project's Gerrit
-instance](https://review.coreboot.org/).
+With the coreboot build tools installed, for example for the ROG STRIX B760-G:
 
-The coreboot project also maintains a
-[mirror](https://github.com/coreboot/coreboot) of the project on github.
-This is read-only, as coreboot does not accept github pull requests,
-but allows browsing and downloading the coreboot source.
+```bash
+git submodule update --init --checkout
+make crossgcc-i386 CPUS=$(nproc)
+cat > .config <<EOF
+CONFIG_VENDOR_ASUS=y
+CONFIG_BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI=y
+CONFIG_PAYLOAD_EDK2=y
+# CONFIG_CONSOLE_SERIAL is not set
+EOF
+make olddefconfig
+make -j$(nproc)
+```
 
-Payloads
---------
+The result is `build/coreboot.rom`. Only its BIOS region has content, so never write the whole file to the
+chip. The configuration for the other boards is on the [building page](Documentation/asus-boards/building.md),
+and how to install the image on the [flashing page](Documentation/asus-boards/flashing.md).
 
-After the basic initialization of the hardware has been performed, any
-desired "payload" can be started by coreboot.
+## Documentation
 
-See <https://doc.coreboot.org/payloads.html> for a list of some of
-coreboot's supported payloads.
-
-
-Supported Hardware
-------------------
-
-The coreboot project supports a wide range of architectures, chipsets,
-devices, and mainboards. While not all of these are documented, you can
-find some information in the [Architecture-specific
-documentation](https://doc.coreboot.org/arch/index.html) or the
-[SOC-specific documentation](https://doc.coreboot.org/soc/index.html).
-
-For details about the specific mainboard devices that coreboot supports,
-please consult the [Mainboard-specific
-documentation](https://doc.coreboot.org/mainboard/index.html) or the
-[Board Status](https://coreboot.org/status/board-status.html) pages.
-
-
-Releases
---------
-
-Releases are currently done by coreboot every quarter. The
-release archives contain the entire coreboot codebase from the time of
-the release, along with any external submodules. The submodules
-containing binaries are separated from the general release archives. All
-of the packages required to build the coreboot toolchains are also kept
-at coreboot.org in case the websites change, or those specific packages
-become unavailable in the future.
-
-All releases are available on the [coreboot
-download](https://coreboot.org/downloads.html) page.
-
-Please note that the coreboot releases are best considered as snapshots
-of the codebase, and do not currently guarantee any sort of extra
-stability.
-
-Build Requirements and building coreboot
-----------------------------------------
-
-The coreboot build, associated utilities and payloads require many
-additional tools and packages to build. The actual coreboot binary is
-typically built using a coreboot-controlled toolchain to provide
-reproducibility across various platforms. It is also possible, though
-not recommended, to make it directly with your system toolchain.
-Operating systems and distributions come with an unknown variety of
-system tools and utilities installed. Because of this, it isn't
-reasonable to list all the required packages to do a build, but the
-documentation lists the requirements for a few different Linux
-distributions.
-
-To see the list of tools and libraries, along with a list of
-instructions to get started building coreboot, go to the [Starting from
-scratch](https://doc.coreboot.org/tutorial/part1.html) tutorial page.
-
-That same page goes through how to use QEMU to boot the build and see
-the output.
-
-
-Website and Mailing List
-------------------------
-
-Further details on the project, as well as links to documentation and
-more can be found on the coreboot website:
-
-  <https://www.coreboot.org>
-
-You can contact us directly on the coreboot mailing list:
-
-  <https://doc.coreboot.org/community/forums.html>
-
-
-
-Copyrights and Licenses
----------------------
-
-
-### Uncopyrightable files
-
-There are many files in the coreboot tree that we feel are not
-copyrightable due to a lack of creative content.
-
-"In order to qualify for copyright protection in the United States, a
-work must satisfy the originality requirement, which has two parts. The
-work must have “at least a modicum” of creativity, and it must be the
-independent creation of its author."
-
-  <https://guides.lib.umich.edu/copyrightbasics/copyrightability>
-
-Similar terms apply to other locations.
-
-These uncopyrightable files include:
-
-- Empty files or files with only a comment explaining their existence.
-  These may be required to exist as part of the build process but are
-  not needed for the particular project.
-- Configuration files either in binary or text form. Examples would be
-  files such as .vbt files describing graphics configuration, .apcb
-  files containing configuration parameters for AMD firmware binaries,
-  and spd files as binary .spd or text \*spd\*.hex representing memory
-  chip configuration.
-- Machine-generated files containing version numbers, dates, hash
-  values or other "non-creative" content.
-
-As non-creative content, these files are in the public domain by
-default.  As such, the coreboot project excludes them from the project's
-general license even though they may be included in a final binary.
-
-If there are questions or concerns about this policy, please get in
-touch with the coreboot project via the mailing list.
-
-
-### Copyrights
-
-The copyright on coreboot is owned by quite a large number of individual
-developers and companies. A list of companies and individuals with known
-copyright claims is present at the top level of the coreboot source tree
-in the 'AUTHORS' file. Please check the git history of each of the
-source files for details.
-
-
-### Licenses
-
-Because of the way coreboot began, using a significant amount of source
-code from the Linux kernel, it's licensed the same way as the Linux
-Kernel, with GNU General Public License (GPL) Version 2. Individual
-files are licensed under various licenses, though all are compatible
-with GPLv2. The resulting coreboot image is licensed under the GPL,
-version 2. All source files should have an SPDX license identifier at
-the top for clarification.
-
-Files under coreboot/Documentation/ are licensed under CC-BY 4.0 terms.
-As an exception, files under Documentation/ with a history older than
-2017-05-24 might be under different licenses.
-
-Files in the coreboot/src/commonlib/bsd directory are all licensed with
-the BSD-3-clause license.  Many are also dual-licensed GPL-2.0-only or
-GPL-2.0-or-later.  These files are intended to be shared with libpayload
-or other BSD licensed projects.
-
-The libpayload project contained in coreboot/payloads/libpayload may be
-licensed as BSD or GPL, depending on the code pulled in during the build
-process. All GPL source code should be excluded unless the Kconfig
-option to include it is set.
-
-
-The Software Freedom Conservancy
---------------------------------
-
-Since 2017, coreboot has been a member of [The Software Freedom
-Conservancy](https://sfconservancy.org/), a nonprofit organization
-devoted to ethical technology and driving initiatives to make technology
-more inclusive. The conservancy acts as coreboot's fiscal sponsor and
-legal advisor.
+| Page | Content |
+|---|---|
+| [Hardware](Documentation/asus-boards/hardware.md) | Flash chips, Super I/O, LAN, slots, fan headers, and what the LEDs mean |
+| [Building](Documentation/asus-boards/building.md) | Tools and the configuration for each board |
+| [Flashing](Documentation/asus-boards/flashing.md) | Flash layout, first flash, updates, the serial number block |
+| [Going back to the ASUS BIOS](Documentation/asus-boards/stock-bios.md) | With the ASUS `.CAP` file or with your backup |
+| [Updating without a programmer](Documentation/asus-boards/capsule-update.md) | Signed update files (UEFI capsules) |
+| [Setup options](Documentation/asus-boards/setup-options.md) | Menus and defaults of each board |
+| [Status](Documentation/asus-boards/status.md) | What works, known issues and open points |
+| [Debugging](Documentation/asus-boards/debugging.md) | Getting a log from a boot that fails |

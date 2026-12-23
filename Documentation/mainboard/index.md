@@ -62,6 +62,13 @@ P8Z77-V <asus/p8z77-v.md>
 P8Z77-V LE PLUS <asus/p8z77-v_le_plus.md>
 wifigo_v1 <asus/wifigo_v1.md>
 PRIME H610M-K D4 <asus/h610m-k.md>
+PRIME N100I-D D4 <asus/prime-n100i-d-d4.md>
+PRIME Z790M-PLUS <asus/prime-z790m-plus.md>
+ROG STRIX B760-G GAMING WIFI <asus/rog-strix-b760-g.md>
+ROG STRIX B760-I GAMING WIFI <asus/rog-strix-b760-i.md>
+ROG STRIX Z690-A GAMING WIFI D4 <asus/rog-strix-z690-a-d4.md>
+ROG STRIX Z790-I GAMING WIFI <asus/rog-strix-z790-i.md>
+TUF GAMING B760M-PLUS D4 <asus/tuf-b760m-plus-d4.md>
 ```
 
 ## Cavium
