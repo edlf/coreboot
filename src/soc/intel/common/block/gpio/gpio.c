@@ -616,7 +616,8 @@ gpio_pad_config_lock_using_sbi(const struct gpio_lock_config *pad_info,
 	struct pcr_sbi_msg msg = {
 		.pid = pid,
 		.offset = offset,
-		.opcode = GPIO_LOCK_UNLOCK,
+		.opcode = CONFIG(SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_SBI_PCR_WRITE) ?
+				PCR_WRITE : GPIO_LOCK_UNLOCK,
 		.is_posted = false,
 		.fast_byte_enable = 0xf,
 		.bar = 0,

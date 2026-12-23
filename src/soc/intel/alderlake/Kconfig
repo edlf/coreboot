@@ -164,6 +164,7 @@ config SOC_INTEL_ALDERLAKE_PCH_S
 	select SOC_INTEL_ALDERLAKE
 	select HAVE_INTEL_FSP_REPO
 	select PLATFORM_USES_FSP2_3
+	select SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_SBI_PCR_WRITE
 	help
 	  Choose this option if your mainboard has a PCH-S chipset.
 
