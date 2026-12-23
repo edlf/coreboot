@@ -1,0 +1,72 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config BOARD_ASUS_PRIME_N100I_D_D4
+	select BOARD_ROMSIZE_KB_16384
+	select BOOTMEDIA_SMM_BWP_RUNTIME_OPTION if !CONSOLE_SPI_FLASH
+	select CRB_TPM
+	select DRIVERS_OPTION_CFR_ENABLED if PAYLOAD_EDK2 && SMMSTORE
+	select DRIVERS_UART_8250IO
+	select FSP_TYPE_IOT
+	select HAVE_ACPI_RESUME
+	select HAVE_ACPI_TABLES
+	select HAVE_INTEL_PTT
+	select INTEL_GMA_HAVE_VBT
+	select MAINBOARD_HAS_TPM2
+	select MEMORY_MAPPED_TPM
+	select SOC_INTEL_ALDERLAKE_PCH_N
+	select SOC_INTEL_COMMON_BLOCK_HDA_VERB
+	select SUPERIO_NUVOTON_COMMON_HWM
+	select SUPERIO_NUVOTON_NCT6791D
+
+if BOARD_ASUS_PRIME_N100I_D_D4
+
+config MAINBOARD_DIR
+	default "asus/prime-n100i-d-d4"
+
+config MAINBOARD_PART_NUMBER
+	default "PRIME N100I-D D4"
+
+config UART_FOR_CONSOLE
+	default 0
+
+# Vendor default: stay off when AC power returns (setup option)
+config POWER_STATE_DEFAULT_ON_AFTER_FAILURE
+	default n
+
+# mainboard.c does this according to the setup option
+config PCIEXP_CLK_PM
+	default n
+
+# Has no effect while the setup option is off, as FSP then hides the capability
+config PCIEXP_L1_SUB_STATE
+	default y
+
+# Runs the display driver of a graphics card, which has no picture before the
+# operating system otherwise
+config EDK2_LOAD_OPTION_ROMS
+	default y if PAYLOAD_EDK2
+
+# BIOS region 0x500000-0xffffff of the vendor flash layout
+config CBFS_SIZE
+	default 0xB00000
+
+# Keeps the sector with the serial number and the UUID of the vendor firmware
+config FMDFILE
+	default "src/mainboard/\$(CONFIG_MAINBOARD_DIR)/board.fmd"
+
+config DRIVERS_GENERIC_AMI_SMBIOS
+	default y
+
+# Identifies the board in firmware update files. Never change it.
+config DRIVERS_EFI_MAIN_FW_GUID
+	default "bab74475-acc3-4e85-89d8-b8b22ad2b556"
+
+# Default of the setup option "bios_lock"
+config BOOTMEDIA_SMM_BWP
+	default y
+
+# INTRUDER# is always asserted on this board, which would cause an SMI storm
+config SOC_INTEL_COMMON_BLOCK_SMM_TCO_INTRUDER_SMI_ENABLE
+	default n
+
+endif

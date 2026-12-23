@@ -1,0 +1,25 @@
+FLASH@0 0x2000000 {
+	BIOS@0x700000 0x1900000 {
+		/*
+		 * Everything coreboot reads stays in the top 16 MiB of the chip
+		 * (0x1000000 up, BIOS+0x900000), which the PCH maps below 4 GiB from
+		 * reset. The 9 MiB below need the extended BIOS window, which the
+		 * bootblock can't rely on here (seen on the ROG STRIX B760-I, which has
+		 * the same flash layout). That part is left unused.
+		 */
+		RW_MRC_CACHE@0x900000 0x10000
+		SMMSTORE(PRESERVE)@0x910000 0x80000
+		FMAP@0x990000 0x1000
+#if CONFIG_CONSOLE_SPI_FLASH
+		CONSOLE@0x991000 CONFIG_CONSOLE_SPI_FLASH_BUFFER_SIZE
+#endif
+		/*
+		 * Serial number and UUID of the board, written at the factory. The blank
+		 * AMI store header in the vendor capsule 3301 is at chip 0x1290ffc, so
+		 * the store spans two 4 KiB sectors. To be confirmed on a dump.
+		 */
+		VENDOR_DMI(PRESERVE)@0xb90000 0x2000
+		/* On the next 64 KiB block, so that updating it never erases VENDOR_DMI */
+		COREBOOT(CBFS)@0xba0000
+	}
+}

@@ -133,6 +133,7 @@ struct device {
 	unsigned int	class;			/* 3 bytes: (base, sub, prog-if) */
 	unsigned int	initialized : 1; 	/* 1 if we have initialized the device */
 	unsigned int	disable_pcie_aspm : 1;	/* driver quirk: don't enable PCIe ASPM */
+	unsigned int	disable_pcie_l1ss : 1;	/* root port: don't enable L1 substates */
 	unsigned int	hotplug_port : 1;	/* PCIe hotplug capable downstream port */
 	unsigned int	reserved : 29;		/* Unused, padding */
 

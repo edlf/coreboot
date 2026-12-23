@@ -1,0 +1,5 @@
+Category: desktop
+ROM package: unknown
+ROM socketed: no
+Flashrom support: y
+Release year: 2021

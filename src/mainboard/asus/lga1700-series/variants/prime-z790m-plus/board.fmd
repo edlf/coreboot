@@ -1,0 +1,22 @@
+FLASH@0 0x1800000 {
+	/*
+	 * Two chips: 8 MiB (descriptor, GbE, ME and Device Exp2) and 16 MiB. The BIOS
+	 * region is the whole second chip, so all of it is mapped below 4 GiB from reset.
+	 */
+	BIOS@0x800000 0x1000000 {
+		RW_MRC_CACHE@0x0 0x10000
+		SMMSTORE(PRESERVE)@0x10000 0x80000
+		FMAP@0x90000 0x1000
+#if CONFIG_CONSOLE_SPI_FLASH
+		CONSOLE@0x91000 CONFIG_CONSOLE_SPI_FLASH_BUFFER_SIZE
+#endif
+		/*
+		 * Serial number and UUID of the board, written at the factory. On a dump
+		 * the AMI store header is at chip address 0xa90094, and all that differs
+		 * from the vendor capsule 1846 is inside this sector.
+		 */
+		VENDOR_DMI(PRESERVE)@0x290000 0x1000
+		/* On the next 64 KiB block, so that updating it never erases VENDOR_DMI */
+		COREBOOT(CBFS)@0x2a0000
+	}
+}

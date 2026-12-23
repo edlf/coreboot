@@ -1,0 +1,4 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config BOARD_ASUS_PRIME_N100I_D_D4
+	bool "PRIME N100I-D D4"

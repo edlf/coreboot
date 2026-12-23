@@ -1,0 +1,8 @@
+Category: mini
+Board URL: https://www.asus.com/motherboards-components/motherboards/prime/prime-n100i-d-d4/
+ROM IC: GigaDevice GD25B128E (GD25B128ESIG)
+ROM package: SOIC-8 (208 mil)
+ROM protocol: SPI
+ROM socketed: n
+Flashrom support: y
+Release year: 2023

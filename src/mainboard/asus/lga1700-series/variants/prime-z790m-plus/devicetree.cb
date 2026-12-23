@@ -1,0 +1,253 @@
+chip soc/intel/alderlake
+	register "eist_enable" = "true"
+
+	register "RMT" = "0"
+	register "enable_c6dram" = "true"
+
+	register "pmc_gpe0_dw0" = "GPP_J"
+	register "pmc_gpe0_dw1" = "GPP_VPGIO"
+	register "pmc_gpe0_dw2" = "GPD"
+
+	# PCIe clocks: free-running, no CLKREQ#. The clock table in the vendor image is the
+	# shared one of ASUS board ID 0x39, which did not match the wiring of the two B760
+	# boards checked so far, nor the wiring probed here (include/variant/board.h), so no
+	# root port below names a clock source. The "pcie_pm_*" setup options replace the
+	# free-running clock of single devices (pcie_pm.c).
+	register "pcie_clk_config_flag" = "{
+		[0 ... 17] = PCIE_CLK_FREE_RUNNING,
+	}"
+
+	device domain 0 on
+		# Subsystem IDs as set by the vendor firmware (lspci)
+		subsystemid 0x1043 0x8882 inherit
+		# Overcurrent map from the xHCI registers under the vendor firmware
+		# (U2OCM/U3OCM); PEIM ce19678f holds the same one. The USB 2 tuning of the
+		# vendor image is that of USB2_PORT_MID on every port. Seen with lsusb: HS02
+		# AURA LED controller, HS13 USB 2.0 hub (USB_E12 and USB_E34), HS14 Bluetooth.
+		# The others are from the vendor setup and ACPI (SSDT xh_rps14), to be checked
+		# with a stick walk: HS01/SS01+SS02 U32G2X2_C1, HS03-HS08/SS03-SS08 U32G1_3 to
+		# U32G1_8, HS09/SS09 U32G2_9, HS10/SS10 U32_C10, HS11 USB11, HS12 USB12.
+		device ref xhci on
+			register "usb2_ports" = "{
+				[0]  = USB2_PORT_MID(OC0),
+				[1]  = USB2_PORT_MID(OC_SKIP),
+				[2]  = USB2_PORT_MID(OC1),
+				[3]  = USB2_PORT_MID(OC1),
+				[4]  = USB2_PORT_MID(OC2),
+				[5]  = USB2_PORT_MID(OC2),
+				[6]  = USB2_PORT_MID(OC3),
+				[7]  = USB2_PORT_MID(OC3),
+				[8]  = USB2_PORT_MID(OC4),
+				[9]  = USB2_PORT_MID(OC7),
+				[10] = USB2_PORT_MID(OC6),
+				[11] = USB2_PORT_MID(OC6),
+				[12] = USB2_PORT_MID(OC5),
+				[13] = USB2_PORT_MID(OC_SKIP),
+			}"
+			register "usb3_ports" = "{
+				[0] = USB3_PORT_DEFAULT(OC0),
+				[1] = USB3_PORT_DEFAULT(OC0),
+				[2] = USB3_PORT_DEFAULT(OC1),
+				[3] = USB3_PORT_DEFAULT(OC1),
+				[4] = USB3_PORT_DEFAULT(OC2),
+				[5] = USB3_PORT_DEFAULT(OC2),
+				[6] = USB3_PORT_DEFAULT(OC3),
+				[7] = USB3_PORT_DEFAULT(OC3),
+				[8] = USB3_PORT_DEFAULT(OC4),
+				[9] = USB3_PORT_DEFAULT(OC7),
+			}"
+		end
+
+		# SATA6G_1-4 are ports 4-7 (slot table of the vendor DXE 8f4b8f82). The M.2_3
+		# slot also takes SATA drives (port 0 there, detected on GPP_E0). FSP leaves out
+		# the ports that are strapped for something else, so all are on.
+		device ref sata on
+			register "sata_salp_support" = "1"
+			register "sata_ports_enable" = "{
+				[0 ... 7] = 1,
+			}"
+		end
+
+		register "ddi_portB_config" = "1"
+		register "ddi_ports_config" = "{
+			[DDI_PORT_B] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_C] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_1] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_2] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_3] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_4] = DDI_ENABLE_HPD,
+		}"
+
+		register "hybrid_storage_mode" = "true"
+		register "dmi_power_optimize_disable" = "true"
+
+		register "fivr_rfi_frequency" = "1394"
+		register "fivr_spread_spectrum" = "FIVR_SS_1_5"
+		register "ext_fivr_settings" = "{
+			.configure_ext_fivr = 1,
+		}"
+
+		# PCIEX16(G5) (00:01.0, CPU port #2)
+		device ref pcie5_0 on
+			register "cpu_pcie_rp[CPU_RP(2)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen5x16" "SlotLengthLong"
+					 "PCIEX16(G5)" "SlotDataBusWidth16X"
+		end
+
+		# M.2_1 (00:06.0, CPU Gen4 x4, port #5)
+		device ref pcie4_0 on
+			register "cpu_pcie_rp[CPU_RP(1)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_1" "SlotDataBusWidth4X"
+		end
+
+		device ref igpu on end
+		device ref crashlog off end
+
+		# M.2 Wi-Fi (E-key) slot: a CNVi module uses CNVi, a PCIe card uses PCH RP4 below.
+		# The CNVi pads (GPP_J2-5, GPP_D5/D6) are native in the vendor table.
+		device ref cnvi_wifi on
+			register "cnvi_bt_core" = "true"
+			register "cnvi_bt_audio_offload" = "false"
+			chip drivers/wifi/generic
+				register "wake" = "GPE0_PME_B0"
+				register "enable_cnvi_ddr_rfim" = "true"
+				device generic 0 on end
+			end
+		end
+
+		device ref heci1 on end
+
+		# PCH root ports, from the slot table of the vendor image (DXE 8f4b8f82). All
+		# were also seen in lspci with a card in the slot.
+
+		# M.2 Wi-Fi (E-key) slot, PCIe side (x1), 00:1c.3. Empty with a CNVi module.
+		device ref pcie_rp4 on
+			register "pch_pcie_rp[PCH_RP(4)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket1_SD" "SlotLengthOther"
+					 "M.2(WIFI)" "SlotDataBusWidth1X"
+		end
+
+		# PCIEX1(G4)_1, 00:1c.4
+		device ref pcie_rp5 on
+			register "pch_pcie_rp[PCH_RP(5)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen4x1" "SlotLengthShort"
+					 "PCIEX1(G4)_1" "SlotDataBusWidth1X"
+		end
+
+		# PCIEX1(G4)_2, 00:1c.5
+		device ref pcie_rp6 on
+			register "pch_pcie_rp[PCH_RP(6)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen4x1" "SlotLengthShort"
+					 "PCIEX1(G4)_2" "SlotDataBusWidth1X"
+		end
+
+		# M.2_3 (x4 Gen4, or SATA), 00:1d.4
+		device ref pcie_rp13 on
+			register "pch_pcie_rp[PCH_RP(13)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_3" "SlotDataBusWidth4X"
+		end
+
+		# PCIEX16(G4), x4, 00:1b.4
+		device ref pcie_rp21 on
+			register "pch_pcie_rp[PCH_RP(21)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen4x16" "SlotLengthLong"
+					 "PCIEX16(G4)" "SlotDataBusWidth4X"
+		end
+
+		# M.2_2 (x4 Gen4), 00:1a.0
+		device ref pcie_rp25 on
+			register "pch_pcie_rp[PCH_RP(25)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_2" "SlotDataBusWidth4X"
+		end
+
+		device ref pch_espi on
+			# Decode ranges set by the vendor firmware (lspci -xxx 00:1f.0)
+			register "gen1_dec" = "LPC_IO(0x290, 0x10)"	# HWM
+			register "gen2_dec" = "LPC_IO(0xb00, 0x100)"	# HWM LDN B 2nd base
+			register "gen3_dec" = "LPC_IO(0x200, 0x100)"	# unknown, vendor decodes it
+			register "gen4_dec" = "LPC_IO(0xa00, 0x80)"	# HWM LDN B 3rd base
+
+			chip superio/common
+				device pnp 2e.0 on		# SIO config port, parent for ACPI SSDT
+					chip superio/nuvoton/nct6791d
+						device pnp 2e.1 off end		# Parallel port
+						device pnp 2e.2 on		# UART A (COM_DEBUG header), on in the vendor table
+							io  0x60 = 0x03f8
+							irq 0x70 = 4
+						end
+						device pnp 2e.3 off end		# UART B
+						device pnp 2e.5 on		# PS/2 KBC
+							io  0x60 = 0x0060
+							io  0x62 = 0x0064
+							irq 0x70 = 1
+							irq 0x72 = 12
+							irq 0xf0 = 0x42
+						end
+						device pnp 2e.6 off end		# CIR
+						device pnp 2e.b on		# HWM
+							io  0x60 = 0x0290
+							io  0x62 = 0x0b00
+							io  0x64 = 0x0a00
+							irq 0xf0 = 0xfe
+						end
+						device pnp 2e.e off end		# CIR wake-up
+						# Deep sleep off (vendor: CR30 = 0xa0), else RAM loses power in S3
+						device pnp 2e.16 off end	# DS5
+						device pnp 2e.116 off end	# DS3
+						device pnp 2e.316 off end	# PCHDSW
+						device pnp 2e.416 off end	# DSWWOPT
+						device pnp 2e.516 on end	# DS3OPT
+						device pnp 2e.616 off end	# DSDSS
+						device pnp 2e.716 on end	# DSPU
+					end
+				end
+			end
+			chip drivers/pc80/tpm
+				device pnp 0.0 alias spi_tpm on end		# SPI TPM module, if fitted (probed)
+			end
+		end
+
+		device ref p2sb on end
+
+		device ref hda on
+			subsystemid 0x1043 0x87fb
+			register "pch_hda_audio_link_hda_enable" = "1"
+			register "pch_hda_sdi_enable[0]" = "1"
+			register "pch_hda_dsp_enable" = "false"
+			register "pch_hda_idisp_link_tmode" = "HDA_TMODE_8T"
+			register "pch_hda_idisp_link_frequency" = "HDA_LINKFREQ_96MHZ"
+			register "pch_hda_idisp_codec_enable" = "1"
+		end
+
+		device ref smbus on end
+
+		# Intel I219-V 1GbE, the MAC of the PCH. Its MAC address and settings, subsystem
+		# ID included, are in the GbE region of the flash (0x1000-0x2fff).
+		device ref gbe on
+			subsystemid 0x1043 0x8672
+		end
+
+		chip drivers/crb
+			device mmio 0xfed40000 alias ptt_tpm on end		# Intel PTT (firmware TPM)
+		end
+	end
+end

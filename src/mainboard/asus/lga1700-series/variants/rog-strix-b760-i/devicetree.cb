@@ -1,0 +1,233 @@
+chip soc/intel/alderlake
+	register "eist_enable" = "true"
+
+	register "RMT" = "0"
+	register "enable_c6dram" = "true"
+
+	register "pmc_gpe0_dw0" = "GPP_J"
+	register "pmc_gpe0_dw1" = "GPP_VPGIO"
+	register "pmc_gpe0_dw2" = "GPD"
+
+	# PCIe clocks: free-running, no CLKREQ#, as on the TUF GAMING B760M-PLUS D4.
+	# The stock clock tables in the image are the shared ones of ASUS board ID 0x39
+	# (the TUF's), and under the stock firmware FSP makes SRCCLKREQ 2, 4, 11 and 12
+	# native, where the TUF has 2, 4 and 13: the ROG's mapping is not known, so no
+	# root port below names a clock source.
+	register "pcie_clk_config_flag" = "{
+		[0 ... 17] = PCIE_CLK_FREE_RUNNING,
+	}"
+
+	device domain 0 on
+		# Stock subsystem IDs (vendor lspci): 1043:8882 on the SoC/PCH devices,
+		# 1043:87c5 on HD Audio.
+		subsystemid 0x1043 0x8882 inherit
+		# OC map as programmed by the stock firmware (xHCI U2OCM/U3OCM, BIOS 1840).
+		# It uses OC0#-OC5# only; GPP_I13/I14 (OC6#/OC7#) are plain GPIOs here.
+		# HS15/HS16 are off in stock Setup. Known ports: HS02 AURA LED controller,
+		# HS03/SS02 ASMedia ASM1074 hub, HS14 Bluetooth of the M.2 Wi-Fi slot.
+		# Physical port map still TODO.
+		device ref xhci on
+			register "usb2_ports" = "{
+				[0]  = USB2_PORT_MID(OC0),
+				[1]  = USB2_PORT_MID(OC_SKIP),
+				[2]  = USB2_PORT_MID(OC1),
+				[3]  = USB2_PORT_MID(OC2),
+				[4]  = USB2_PORT_MID(OC3),
+				[5]  = USB2_PORT_MID(OC3),
+				[6]  = USB2_PORT_MID(OC5),
+				[7]  = USB2_PORT_MID(OC5),
+				[8]  = USB2_PORT_MID(OC4),
+				[9]  = USB2_PORT_MID(OC4),
+				[10] = USB2_PORT_MID(OC3),
+				[11] = USB2_PORT_MID(OC_SKIP),
+				[12] = USB2_PORT_MID(OC_SKIP),
+				[13] = USB2_PORT_MID(OC_SKIP),
+			}"
+			register "usb3_ports" = "{
+				[0] = USB3_PORT_DEFAULT(OC0),
+				[1] = USB3_PORT_DEFAULT(OC0),
+				[2] = USB3_PORT_DEFAULT(OC1),
+				[3] = USB3_PORT_DEFAULT(OC2),
+				[4] = USB3_PORT_DEFAULT(OC_SKIP),
+				[5] = USB3_PORT_DEFAULT(OC_SKIP),
+				[6] = USB3_PORT_DEFAULT(OC_SKIP),
+				[7] = USB3_PORT_DEFAULT(OC_SKIP),
+				[8] = USB3_PORT_DEFAULT(OC4),
+				[9] = USB3_PORT_DEFAULT(OC4),
+			}"
+		end
+
+		# SATA6G_1-4. Which of the 8 ports they are depends on the HSIO straps,
+		# which differ from the TUF's; all 8 stay enabled (the FSP default) and
+		# AHCI PI shows which exist.
+		device ref sata on
+			register "sata_salp_support" = "1"
+			register "sata_ports_enable" = "{
+				[0 ... 7] = 1,
+			}"
+		end
+
+		register "ddi_portB_config" = "1"
+		register "ddi_ports_config" = "{
+			[DDI_PORT_B] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_C] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_1] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_2] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_3] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
+			[DDI_PORT_4] = DDI_ENABLE_HPD,
+		}"
+
+		register "hybrid_storage_mode" = "true"
+		register "dmi_power_optimize_disable" = "true"
+
+		register "fivr_rfi_frequency" = "1394"
+		register "fivr_spread_spectrum" = "FIVR_SS_1_5"
+		register "ext_fivr_settings" = "{
+			.configure_ext_fivr = 1,
+		}"
+
+		# PCIEX16(G5) (00:01.0, CPU port #2)
+		device ref pcie5_0 on
+			register "cpu_pcie_rp[CPU_RP(2)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen5x16" "SlotLengthLong"
+					 "PCIEX16(G5)" "SlotDataBusWidth16X"
+		end
+
+		# M.2_1 (00:06.0, CPU Gen4 x4, port #5)
+		device ref pcie4_0 on
+			register "cpu_pcie_rp[CPU_RP(1)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_1" "SlotDataBusWidth4X"
+		end
+
+		device ref igpu on end
+		device ref crashlog off end
+
+		# M.2 Wi-Fi (E-key) slot: a CNVi module (stock AX211) uses CNVi, a PCIe card
+		# uses PCH RP4 below. The CNVi pads (GPP_J2-5, GPP_D5/D6) are native under
+		# the stock firmware, also with a PCIe card in the slot.
+		device ref cnvi_wifi on
+			register "cnvi_bt_core" = "true"
+			register "cnvi_bt_audio_offload" = "false"
+			chip drivers/wifi/generic
+				register "wake" = "GPE0_PME_B0"
+				register "enable_cnvi_ddr_rfim" = "true"
+				device generic 0 on end
+			end
+		end
+
+		device ref heci1 on end
+
+		# Root ports present under the stock firmware (lspci 2026-12-22). The others
+		# (RP5, RP9, RP13, RP21 on the TUF) did not show up and stay off.
+
+		# x1, hot-plug capable, empty under the stock firmware; not known what is
+		# behind it. FSP removes it while empty (function swap then moves 1c.2).
+		device ref pcie_rp1 on
+			register "pch_pcie_rp[PCH_RP(1)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+		end
+
+		# Intel I226-V 2.5GbE (x1)
+		device ref pcie_rp3 on
+			register "pch_pcie_rp[PCH_RP(3)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_BUILT_IN,
+			}"
+		end
+
+		# M.2 Wi-Fi (E-key) slot, PCIe side (x1). Empty with a CNVi module.
+		device ref pcie_rp4 on
+			register "pch_pcie_rp[PCH_RP(4)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket1_SD" "SlotLengthOther"
+					 "M.2(WIFI)" "SlotDataBusWidth1X"
+		end
+
+		# x1, hot-plug capable, empty under the stock firmware
+		device ref pcie_rp15 on
+			register "pch_pcie_rp[PCH_RP(15)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+		end
+
+		# M.2_2 (x4 Gen4)
+		device ref pcie_rp25 on
+			register "pch_pcie_rp[PCH_RP(25)]" = "{
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_2" "SlotDataBusWidth4X"
+		end
+
+		device ref pch_espi on
+			# Same as the vendor firmware (stock lspci 00:1f.0)
+			register "gen1_dec" = "LPC_IO(0x290, 0x10)"	# HWM
+			register "gen2_dec" = "LPC_IO(0xb00, 0x100)"	# HWM LDN B 2nd base
+			register "gen3_dec" = "LPC_IO(0x200, 0x100)"	# unknown, vendor decodes it
+			register "gen4_dec" = "LPC_IO(0xa00, 0x80)"	# HWM LDN B 3rd base
+
+			chip superio/common
+				device pnp 2e.0 on		# SIO config port, parent for ACPI SSDT
+					chip superio/nuvoton/nct6791d
+						device pnp 2e.1 off end		# Parallel port
+						device pnp 2e.2 on		# UART A, on under the stock firmware
+							io  0x60 = 0x03f8
+							irq 0x70 = 4
+						end
+						device pnp 2e.3 off end		# UART B
+						device pnp 2e.5 on		# PS/2 KBC, on under the stock firmware
+							io  0x60 = 0x0060
+							io  0x62 = 0x0064
+							irq 0x70 = 1
+							irq 0x72 = 12
+							irq 0xf0 = 0x42
+						end
+						device pnp 2e.6 off end		# CIR
+						device pnp 2e.b on		# HWM
+							io  0x60 = 0x0290
+							io  0x62 = 0x0b00
+							io  0x64 = 0x0a00
+							irq 0xf0 = 0xfe
+						end
+						device pnp 2e.e off end		# CIR wake-up
+						# Deep sleep off (vendor: CR30 = 0xa0), else RAM loses power in S3
+						device pnp 2e.16 off end	# DS5
+						device pnp 2e.116 off end	# DS3
+						device pnp 2e.316 off end	# PCHDSW
+						device pnp 2e.416 off end	# DSWWOPT
+						device pnp 2e.516 on end	# DS3OPT
+						device pnp 2e.616 off end	# DSDSS
+						device pnp 2e.716 on end	# DSPU
+					end
+				end
+			end
+			chip drivers/pc80/tpm
+				device pnp 0.0 alias spi_tpm on end		# SPI TPM module, if fitted (probed)
+			end
+		end
+
+		device ref p2sb on end
+
+		device ref hda on
+			subsystemid 0x1043 0x87c5
+			register "pch_hda_audio_link_hda_enable" = "1"
+			register "pch_hda_sdi_enable[0]" = "1"
+			register "pch_hda_dsp_enable" = "false"
+			register "pch_hda_idisp_link_tmode" = "HDA_TMODE_8T"
+			register "pch_hda_idisp_link_frequency" = "HDA_LINKFREQ_96MHZ"
+			register "pch_hda_idisp_codec_enable" = "1"
+		end
+
+		device ref smbus on end
+
+		chip drivers/crb
+			device mmio 0xfed40000 alias ptt_tpm on end		# Intel PTT (firmware TPM)
+		end
+	end
+end

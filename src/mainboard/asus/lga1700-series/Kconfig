@@ -1,0 +1,253 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+# ASUS LGA1700 desktop boards (Alder Lake/Raptor Lake, Intel 600/700-series PCH)
+
+config BOARD_ASUS_LGA1700_SERIES
+	bool
+	select BOOTMEDIA_SMM_BWP_RUNTIME_OPTION if !CONSOLE_SPI_FLASH
+	select CRB_TPM
+	select DRIVERS_OPTION_CFR_ENABLED if PAYLOAD_EDK2 && SMMSTORE
+	select HAVE_ACPI_RESUME
+	select HAVE_ACPI_TABLES
+	select HAVE_INTEL_PTT
+	select INTEL_GMA_HAVE_VBT
+	select MAINBOARD_HAS_TPM2
+	select MEMORY_MAPPED_TPM
+	select PCIEXP_SUPPORT_RESIZABLE_BARS
+	select SOC_INTEL_RAPTORLAKE_PCH_S	# also the 600-series PCH; Raptor Lake CPUs are supported
+	select SOC_INTEL_COMMON_BLOCK_HDA_VERB
+	select SUPERIO_NUVOTON_COMMON_HWM
+	select SUPERIO_NUVOTON_NCT6791D	# the boards have an NCT6798D (Z690-A: to be confirmed)
+	select USE_LEGACY_8254_TIMER
+
+# DDR5 boards: the SPD is 1024 bytes, and the XMP 3.0 profiles start at byte 640
+config BOARD_ASUS_LGA1700_DDR5
+	bool
+
+# COM1 of the Super I/O can carry the console
+config BOARD_ASUS_LGA1700_COM1
+	bool
+
+# Deep S5 (ErP) and the power LED, both in the Super I/O (smihandler.c, power_led.h). The
+# LED is steady and blinks in S3, and on boards without Q-LEDs also during memory init.
+# Not on the ROG STRIX Z690-A: its vendor firmware does both in another way (SMM module
+# d36ddd2d-1c66-4210-b77a-2fd9f920e51f also drives GPP_C20 for ErP). Nor on the ROG STRIX
+# Z790-I, which has a module like it, not traced.
+config BOARD_ASUS_LGA1700_ERP
+	bool
+
+# The LAN is the PCH's own controller (Intel I219), which wakes by PME_B0
+config BOARD_ASUS_LGA1700_PCH_GBE
+	bool
+
+# Deep power saving of single PCIe devices (pcie_pm.c). Only for boards where it is known
+# which CLKREQ# line belongs to which device.
+config BOARD_ASUS_LGA1700_PCIE_PM
+	bool
+
+config BOARD_ASUS_LGA1700_QLED
+	bool
+
+# Known voltage controls and XMP: the chip on the SMBus and the pins used by voltage.c
+config BOARD_ASUS_LGA1700_VOLTAGES
+	bool
+	select BOARD_ASUS_LGA1700_XMP
+
+# XMP on DDR5 (xmp_ddr5.c). Only for boards where register 3 of the chip in smbus_rail.c
+# is known to be the memory controller voltage with a default of 1.116 V.
+config BOARD_ASUS_LGA1700_DDR5_XMP
+	bool
+	select BOARD_ASUS_LGA1700_XMP
+
+config BOARD_ASUS_LGA1700_XMP
+	bool
+
+# Defaults of the setup options "sagv" and "energy_efficient_turbo", off without these.
+# With SA GV on by default a CMOS clear does not keep it off. Only for boards with XMP,
+# where memory_profile.c turns it off after a training that did not finish.
+config BOARD_ASUS_LGA1700_SAGV_DEFAULT_ON
+	bool
+
+config BOARD_ASUS_LGA1700_EE_TURBO_DEFAULT_ON
+	bool
+
+config BOARD_ASUS_TUF_B760M_PLUS_D4
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_COM1
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_PCIE_PM
+	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ASUS_LGA1700_VOLTAGES
+	select BOARD_ROMSIZE_KB_16384
+	select DRIVERS_UART_8250IO
+
+config BOARD_ASUS_ROG_STRIX_B760_I_GAMING_WIFI
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_COM1
+	select BOARD_ASUS_LGA1700_DDR5
+	select BOARD_ASUS_LGA1700_DDR5_XMP
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_PCIE_PM
+	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ROMSIZE_KB_32768
+	select DRIVERS_UART_8250IO
+
+config BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_DDR5
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ROMSIZE_KB_32768
+	select DRIVERS_UART_8250IO
+
+config BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ROMSIZE_KB_32768
+
+config BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_DDR5
+	select BOARD_ROMSIZE_KB_32768
+
+config BOARD_ASUS_PRIME_Z790M_PLUS
+	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_DDR5
+	select BOARD_ASUS_LGA1700_DDR5_XMP
+	select BOARD_ASUS_LGA1700_EE_TURBO_DEFAULT_ON
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_PCH_GBE
+	select BOARD_ASUS_LGA1700_PCIE_PM
+	select BOARD_ASUS_LGA1700_SAGV_DEFAULT_ON
+	select BOARD_ROMSIZE_KB_24576	# 8 MiB and 16 MiB chips
+	select DRIVERS_UART_8250IO
+
+if BOARD_ASUS_LGA1700_SERIES
+
+config MAINBOARD_DIR
+	default "asus/lga1700-series"
+
+config VARIANT_DIR
+	default "tuf-b760m-plus-d4"	if BOARD_ASUS_TUF_B760M_PLUS_D4
+	default "rog-strix-b760-i"	if BOARD_ASUS_ROG_STRIX_B760_I_GAMING_WIFI
+	default "rog-strix-b760-g"	if BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
+	default "rog-strix-z690-a-d4"	if BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
+	default "rog-strix-z790-i"	if BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
+	default "prime-z790m-plus"	if BOARD_ASUS_PRIME_Z790M_PLUS
+
+config MAINBOARD_PART_NUMBER
+	default "TUF GAMING B760M-PLUS D4"	if BOARD_ASUS_TUF_B760M_PLUS_D4
+	default "ROG STRIX B760-I GAMING WIFI"	if BOARD_ASUS_ROG_STRIX_B760_I_GAMING_WIFI
+	default "ROG STRIX B760-G GAMING WIFI"	if BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
+	default "ROG STRIX Z690-A GAMING WIFI D4" if BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
+	default "ROG STRIX Z790-I GAMING WIFI"	if BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
+	default "PRIME Z790M-PLUS"		if BOARD_ASUS_PRIME_Z790M_PLUS
+
+config MAINBOARD_VENDOR
+	default "ASUS"
+
+config DEVICETREE
+	default "variants/\$(CONFIG_VARIANT_DIR)/devicetree.cb"
+
+config INTEL_GMA_VBT_FILE
+	default "src/mainboard/\$(MAINBOARDDIR)/variants/\$(VARIANT_DIR)/data.vbt"
+
+config DIMM_SPD_SIZE
+	default 1024 if BOARD_ASUS_LGA1700_DDR5
+
+# Vendor default: stay off when AC power returns (runtime option in setup).
+config POWER_STATE_DEFAULT_ON_AFTER_FAILURE
+	default n
+
+if DRIVERS_UART_8250IO
+config UART_FOR_CONSOLE
+	default 0
+endif
+
+config USE_PM_ACPI_TIMER
+	default n
+
+# Every port runs with a free-running clock and no CLKREQ# by default: a wrong
+# SRCCLKREQ# mapping hangs the board. Clock PM and L1 substates rely on CLKREQ#;
+# on the TUF, with them on, the first boot took a machine check on all APs right
+# after ASPM was enabled on the x16 slot (00:01.0).
+#
+# Boards with BOARD_ASUS_LGA1700_PCIE_PM have clock PM and L1 substates per device, by
+# setup option (pcie_pm.c). PCIEXP_L1_SUB_STATE is only for those links: coreboot turns
+# the substates on at both ends, which FSP leaves to the firmware. Clock PM stays off,
+# as it would apply to every endpoint.
+config PCIEXP_CLK_PM
+	default n
+
+config PCIEXP_L1_SUB_STATE
+	default y if BOARD_ASUS_LGA1700_PCIE_PM
+	default n
+
+config BOARD_ASUS_LGA1700_VOLTAGE_OPTIONS
+	bool "Voltage settings in the setup menu"
+	depends on BOARD_ASUS_LGA1700_VOLTAGES
+	default n
+	help
+	  Add a setup menu for the DRAM, CPU input, PLL termination and chipset
+	  voltages. Too high a voltage can permanently damage the hardware.
+
+	  Without it every voltage is at its default, whatever was stored
+	  before, and an XMP profile still gets the DRAM voltage it asks for.
+	  If unsure, say N.
+
+config BOARD_ASUS_LGA1700_CLKREQ_DETECT
+	bool "Check CLKREQ# before using it for PCIe power saving"
+	depends on BOARD_ASUS_LGA1700_PCIE_PM
+	default n
+	help
+	  For the devices whose clock power management and L1 substates are
+	  turned on in the setup menu, let FSP check that the device pulls its
+	  CLKREQ# low at boot. If it does not, for example in an empty slot, FSP
+	  leaves the L1 substates and the CLKREQ# of that root port off.
+
+	  This only tests the CLKREQ# the board code assigns to the slot. It
+	  does not find a wrong assignment if something else pulls that line
+	  low. Not tested on hardware. If unsure, say N.
+
+# 64 GiB, enough to map all the memory of a graphics card. The size is applied by
+# mainboard.c, setup option "resizable_bar".
+config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS
+	default 36
+
+# edk2 would set every resizable BAR to its largest size after coreboot has placed
+# it, ignoring both the limit above and the setup option.
+config EDK2_CUSTOM_BUILD_PARAMS
+	default "--pcd gEfiMdeModulePkgTokenSpaceGuid.PcdPcieResizableBarSupport=FALSE" if PAYLOAD_EDK2
+
+# Runs the display driver of a graphics card, which has no picture before the
+# operating system otherwise
+config EDK2_LOAD_OPTION_ROMS
+	default y if PAYLOAD_EDK2
+
+# BIOS region, from the descriptor of the vendor capsule
+config CBFS_SIZE
+	default 0xB00000	if BOARD_ASUS_TUF_B760M_PLUS_D4	# 0x500000-0xffffff (1846)
+	default 0x1000000	if BOARD_ASUS_PRIME_Z790M_PLUS
+	default 0x1900000	# 0x700000-0x1ffffff (B760: 1846, Z690-A: 4701, Z790-I: 3301)
+
+# Keeps the sector with the serial number and the UUID of the vendor firmware
+config FMDFILE
+	default "src/mainboard/\$(CONFIG_MAINBOARD_DIR)/variants/\$(CONFIG_VARIANT_DIR)/board.fmd"
+
+config DRIVERS_GENERIC_AMI_SMBIOS
+	default y
+
+# Identifies the board in firmware update files. Never change it.
+config DRIVERS_EFI_MAIN_FW_GUID
+	default "961383d5-5dbc-45cd-a6ad-6a1fbfe15d37" if BOARD_ASUS_TUF_B760M_PLUS_D4
+	default "82a35132-48be-493a-a5aa-dc6688a4aee8" if BOARD_ASUS_ROG_STRIX_B760_I_GAMING_WIFI
+	default "20733350-2d86-4e2d-9c63-eb68f382f8f2" if BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
+	default "b93f0a15-f0a6-4dd8-aa46-cda8fc5c1d9b" if BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
+	default "a3f59418-a47d-4e10-b7ea-26279f215f79" if BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
+	default "e6a290d7-9436-47af-8940-2593c98cbe66" if BOARD_ASUS_PRIME_Z790M_PLUS
+
+# Default of the setup option "bios_lock"
+config BOOTMEDIA_SMM_BWP
+	default y
+
+endif

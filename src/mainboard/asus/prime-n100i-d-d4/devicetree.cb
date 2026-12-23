@@ -1,0 +1,264 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+chip soc/intel/alderlake
+	# Setup option "sagv". The vendor firmware stays at the highest speed point.
+	register "sagv" = "SaGv_Enabled"
+	register "enable_c6dram" = "true"
+	register "energy_efficient_turbo" = "true"
+
+	# Off by default, setup option "ibecc_enable"
+	register "ibecc" = "{
+		.enable = false,
+		.mode = IBECC_MODE_ALL,
+	}"
+
+	register "pmc_gpe0_dw0" = "GPP_B"
+	register "pmc_gpe0_dw1" = "GPP_D"
+	register "pmc_gpe0_dw2" = "GPP_E"
+
+	device domain 0 on
+		subsystemid 0x1043 0x8694 inherit
+		device ref igpu on
+			register "ddi_portA_config" = "1"
+			register "ddi_portB_config" = "1"
+			register "ddi_ports_config" = "{
+				[DDI_PORT_A] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,	/* DisplayPort */
+				[DDI_PORT_B] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,	/* HDMI */
+				[DDI_PORT_1] = DDI_ENABLE_HPD,	/* DP only, probably a VGA converter */
+			}"
+		end
+
+		# Port map from the vendor firmware's setup menu and ACPI tables, overcurrent
+		# pins from its xHCI registers. The onboard ASM1074 hub feeds the U32G1_E1 to
+		# E4 ports: two at the rear (KBMS_U32G1_E12) and two on a header (U32G1_E34).
+		device ref xhci on
+			register "usb2_ports" = "{
+				[0] = USB2_PORT_MID(OC0),	/* U32G2_1 */
+				[1] = USB2_PORT_MID(OC0),	/* U32G2_2 */
+				[2] = USB2_PORT_MID(OC1),	/* ASM1074 hub */
+				[3] = USB2_PORT_MID(OC_SKIP),	/* M.2(WIFI) */
+				[4] = USB2_PORT_MID(OC2),	/* LAN_USB_12 */
+				[5] = USB2_PORT_MID(OC2),	/* LAN_USB_12 */
+				[6] = USB2_PORT_MID(OC3),	/* USB_34 header */
+				[7] = USB2_PORT_MID(OC3),	/* USB_34 header */
+			}"
+			register "usb3_ports" = "{
+				[0] = USB3_PORT_DEFAULT(OC0),	/* U32G2_1 */
+				[1] = USB3_PORT_DEFAULT(OC0),	/* U32G2_2 */
+				[2] = USB3_PORT_DEFAULT(OC1),	/* ASM1074 hub */
+				[3] = USB3_PORT_EMPTY,
+			}"
+
+			chip drivers/usb/acpi
+				device ref xhci_root_hub on
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 U32G2_1""
+						register "type" = "UPC_TYPE_USB3_A"
+						register "group" = "ACPI_PLD_GROUP(1, 1)"
+						device ref usb2_port1 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 U32G2_2""
+						register "type" = "UPC_TYPE_USB3_A"
+						register "group" = "ACPI_PLD_GROUP(1, 2)"
+						device ref usb2_port2 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 ASM1074 hub""
+						register "type" = "UPC_TYPE_HUB"
+						device ref usb2_port3 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 M.2(WIFI)""
+						register "type" = "UPC_TYPE_INTERNAL"
+						device ref usb2_port4 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 LAN_USB_12 port 1""
+						register "type" = "UPC_TYPE_A"
+						register "group" = "ACPI_PLD_GROUP(2, 1)"
+						device ref usb2_port5 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 LAN_USB_12 port 2""
+						register "type" = "UPC_TYPE_A"
+						register "group" = "ACPI_PLD_GROUP(2, 2)"
+						device ref usb2_port6 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 USB_34 header port 1""
+						register "type" = "UPC_TYPE_A"
+						register "group" = "ACPI_PLD_GROUP(3, 1)"
+						device ref usb2_port7 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB2 USB_34 header port 2""
+						register "type" = "UPC_TYPE_A"
+						register "group" = "ACPI_PLD_GROUP(3, 2)"
+						device ref usb2_port8 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB3 U32G2_1""
+						register "type" = "UPC_TYPE_USB3_A"
+						register "group" = "ACPI_PLD_GROUP(1, 1)"
+						device ref usb3_port1 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB3 U32G2_2""
+						register "type" = "UPC_TYPE_USB3_A"
+						register "group" = "ACPI_PLD_GROUP(1, 2)"
+						device ref usb3_port2 on end
+					end
+					chip drivers/usb/acpi
+						register "desc" = ""USB3 ASM1074 hub""
+						register "type" = "UPC_TYPE_HUB"
+						device ref usb3_port3 on end
+					end
+				end
+			end
+		end
+
+		# Port 0 is the onboard connector, port 1 the M.2 slot. The vendor firmware
+		# hides port 1 with a PCIe drive in the slot.
+		device ref sata on
+			register "sata_salp_support" = "1"
+			register "sata_ports_enable" = "{
+				[0 ... 1] = 1,
+			}"
+		end
+
+		# M.2 (WIFI)
+		device ref cnvi_wifi on
+			register "cnvi_bt_core" = "true"
+			chip drivers/wifi/generic
+				register "wake" = "GPE0_PME_B0"
+				device generic 0 on end
+			end
+		end
+
+		device ref heci1 on end
+
+		# Not connected. The vendor firmware keeps it on, as function 0 of device 1c
+		device ref pcie_rp1 on
+			register "pch_pcie_rp[PCH_RP(1)]" = "{
+				.pcie_rp_aspm = ASPM_L1,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
+			}"
+		end
+
+		# PCIe x1 slot
+		device ref pcie_rp4 on
+			register "pch_pcie_rp[PCH_RP(4)]" = "{
+				.clk_src = 3,
+				.clk_req = 3,
+				.pcie_rp_aspm = ASPM_L1,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER,
+			}"
+			smbios_slot_desc "SlotTypePciExpressGen3X1" "SlotLengthShort"
+					 "PCIEX1(G3)" "SlotDataBusWidth1X"
+		end
+
+		# Realtek RTL8111H
+		device ref pcie_rp7 on
+			register "pch_pcie_rp[PCH_RP(7)]" = "{
+				.clk_src = 1,
+				.clk_req = 1,
+				.pcie_rp_aspm = ASPM_L1,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_BUILT_IN,
+			}"
+		end
+
+		# M.2 (x2)
+		device ref pcie_rp9 on
+			register "pch_pcie_rp[PCH_RP(9)]" = "{
+				.clk_src = 0,
+				.clk_req = 0,
+				.pcie_rp_aspm = ASPM_L1,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2" "SlotDataBusWidth2X"
+		end
+
+		# M.2 (WIFI)
+		device ref pcie_rp12 on
+			register "pch_pcie_rp[PCH_RP(12)]" = "{
+				.clk_src = 2,
+				.clk_req = 2,
+				.pcie_rp_aspm = ASPM_L1,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER,
+			}"
+			smbios_slot_desc "SlotTypeM2Socket1_SD" "SlotLengthOther"
+					 "M.2(WIFI)" "SlotDataBusWidth1X"
+		end
+
+		device ref pch_espi on
+			# Hardware monitor
+			register "gen1_dec" = "LPC_IO(0x290, 0x10)"
+			register "gen2_dec" = "LPC_IO(0xb00, 0x100)"
+			register "gen3_dec" = "LPC_IO(0xa00, 0x100)"
+
+			chip drivers/pc80/tpm
+				device pnp 0.0 alias spi_tpm on end	# TPM header module (TIS)
+			end
+			chip superio/common
+				device pnp 2e.0 on
+					chip superio/nuvoton/nct6791d
+						device pnp 2e.1 on		# Parallel port header
+							io  0x60 = 0x0378
+							irq 0x70 = 5
+							drq 0x74 = 4
+						end
+						device pnp 2e.2 on		# COM1
+							io  0x60 = 0x03f8
+							irq 0x70 = 4
+						end
+						device pnp 2e.3 on		# COM2
+							io  0x60 = 0x02f8
+							irq 0x70 = 3
+						end
+						device pnp 2e.5 on		# PS/2 KBC
+							io  0x60 = 0x0060
+							io  0x62 = 0x0064
+							irq 0x70 = 1
+							irq 0x72 = 12
+							irq 0xf0 = 0x42
+						end
+						device pnp 2e.6 off end		# CIR
+						device pnp 2e.b on		# HWM
+							io  0x60 = 0x0290
+							io  0x62 = 0x0b00
+							io  0x64 = 0x0a00
+						end
+						device pnp 2e.e off end		# CIR wake-up
+						# Deep sleep off, else RAM loses power in S3
+						device pnp 2e.16 off end	# DS5
+						device pnp 2e.116 off end	# DS3
+						device pnp 2e.316 off end	# PCHDSW
+						device pnp 2e.416 off end	# DSWWOPT
+						device pnp 2e.516 on end	# DS3OPT
+						device pnp 2e.616 off end	# DSDSS
+						device pnp 2e.716 on end	# DSPU
+					end
+				end
+			end
+		end
+
+		device ref p2sb on end
+
+		device ref hda on
+			subsystemid 0x1043 0x87fb
+			register "pch_hda_audio_link_hda_enable" = "1"
+			register "pch_hda_sdi_enable[0]" = "1"
+			register "pch_hda_idisp_link_tmode" = "HDA_TMODE_8T"
+			register "pch_hda_idisp_link_frequency" = "HDA_LINKFREQ_96MHZ"
+			register "pch_hda_idisp_codec_enable" = "1"
+		end
+
+		device ref smbus on end
+
+		chip drivers/crb
+			device mmio 0xfed40000 alias ptt_tpm on end		# Intel PTT
+		end
+	end
+end
