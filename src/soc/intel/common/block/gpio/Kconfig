@@ -45,6 +45,16 @@ config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_SBI
 	  Till ADL PCH,`Pad Configuration Lock` can only be set or cleared
 	  using non-posted sideband write.
 
+config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_SBI_PCR_WRITE
+	bool
+	default n
+	depends on SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_SBI
+	help
+	  Select this config if the GPIO communities reject the sideband
+	  GPIO lock/unlock opcode (0x13) with "not supported" and take the
+	  `Pad Configuration Lock` bits as a plain non-posted sideband PCR
+	  write (opcode 0x07) instead, as on the Alder/Raptor Lake PCH-S.
+
 config SOC_INTEL_COMMON_BLOCK_GPIO_LOCK_USING_PCR
 	bool
 	default n
