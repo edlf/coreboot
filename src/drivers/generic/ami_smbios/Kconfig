@@ -1,0 +1,12 @@
+## SPDX-License-Identifier: GPL-2.0-only
+
+config DRIVERS_GENERIC_AMI_SMBIOS
+	bool "Serial number and system UUID from the AMI SMBIOS store"
+	default n
+	depends on !DRIVERS_GENERIC_CBFS_SERIAL && !DRIVERS_GENERIC_CBFS_UUID
+	help
+	  AMI firmware keeps the serial number and the system UUID of a board in
+	  a flash sector that it only writes at the factory. Enable this option
+	  to read them from there. The flash layout has to keep that sector (or
+	  both sectors, when the store crosses into the next one; up to 8 KiB)
+	  in a region named VENDOR_DMI, and it must not be erased when flashing.
