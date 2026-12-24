@@ -122,7 +122,9 @@ The options are those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with the
   working. The vendor
   firmware does not use this on M.2_1. If the board does not start with a drive in M.2_1, take the
   drive out and turn the option off: clearing CMOS turns it on again.
-- **PCIEX16(G5) deep power saving:** the same for the x16 slot, off by default and not tested.
+- **PCIEX16(G5) deep power saving:** the same for the x16 slot, on by default. Tested with an Intel
+  Arc B580, and with a USB card that does not use CLKREQ#. If the board does not start with a card,
+  take it out and turn the option off: clearing CMOS turns it on again.
 
 ### Known issues
 

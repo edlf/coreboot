@@ -342,7 +342,7 @@ boot entries and Secure Boot keys go too.
 | Fans | Profile for each header, with a manual curve, and pump speed |
 | | Fan type: PWM by default for CPU_FAN, auto detect for the others |
 | Onboard Devices | Audio, LAN, ASMedia USB, SATA hot plug, CPU graphics, primary display |
-| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 (on) and the CPU x16 slot (off, tried with an Arc B580 on the ROG STRIX) |
+| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 and the CPU x16 slot (both on) |
 | Power | ErP Ready (on), wake on LAN / PCIe, daily start, power after AC loss |
 | Security | BIOS Lock (on), Intel Management Engine (on), TPM device (Intel PTT) |
 
@@ -413,9 +413,9 @@ The same menus as on the TUF, with these differences:
 - **All:** updates without a programmer have not been tried on the boards yet.
 - **TUF GAMING B760M-PLUS D4:** the fan type options have not been tried yet.
 - **ROG STRIX B760-I GAMING WIFI:** the CNVi Wi-Fi module has not been tried yet.
-- **TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI, PRIME Z790M-PLUS:** M.2_1 deep power saving is new.
-  If the board does not start with a drive in M.2_1, take the drive out and turn the option off. Clearing CMOS turns it on again.
-  The same option for the CPU x16 slot is off by default and has not been tried yet. If the board does not start with it on, take the card out or clear CMOS.
+- **TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI, PRIME Z790M-PLUS:** deep power saving for M.2_1 and the CPU x16 slot is new.
+  If the board does not start with a drive or card there, take it out and turn the option off. Clearing CMOS turns it on again.
+  The x16 slot was tested on the ROG STRIX only, with an Arc B580 and a USB card.
 - **ROG STRIX B760-I GAMING WIFI:** XMP was tested with one kit (2x 32 GB, DDR5-6600) and an i3-12100. Its 6000
   profile hung in memory training at full speed, and boots at 5200 and 5600. If yours hangs, lower the maximum XMP speed. Intel's memory code picks a
   higher CAS latency than the profile asks for; the option XMP timings: Exact fixes that. There are no manual voltage options.

@@ -537,12 +537,75 @@ static void disable_aspm(const struct device *dev)
 		pci_and_config16(dev, cap + PCI_EXP_LNKCTL, (u16)~PCIE_ASPM_BOTH);
 }
 
-static bool is_root_port(const struct device *dev)
+/* PCI_EXP_TYPE_*, or -1 for devices without PCIe capability */
+static int pcie_type(const struct device *dev)
 {
 	const u16 cap = pci_find_capability(dev, PCI_CAP_ID_PCIE);
 
-	return cap && ((pci_read_config16(dev, cap + PCI_EXP_FLAGS) & PCI_EXP_FLAGS_TYPE) >> 4)
-		       == PCI_EXP_TYPE_ROOT_PORT;
+	return cap ? (pci_read_config16(dev, cap + PCI_EXP_FLAGS) & PCI_EXP_FLAGS_TYPE) >> 4 : -1;
+}
+
+/* Values of the L1 Acceptable Latency field, the others are 1 us, 2 us, 4 us ... 64 us */
+#define L1_LATENCY_NO_LIMIT	7
+
+/* Every switch on the way adds up to 1 us, so ask for more than the latency of the link */
+static bool endpoints_accept_l1(const struct bus *bus, u32 latency)
+{
+	for (const struct device *dev = bus->children; dev; dev = dev->sibling) {
+		int type;
+		u32 limit;
+
+		if (!is_dev_enabled(dev) || dev->path.type != DEVICE_PATH_PCI)
+			continue;
+
+		if (dev->downstream && !endpoints_accept_l1(dev->downstream, latency))
+			return false;
+
+		type = pcie_type(dev);
+		if (type != PCI_EXP_TYPE_ENDPOINT && type != PCI_EXP_TYPE_LEG_END)
+			continue;
+
+		limit = (pci_read_config32(dev, pci_find_capability(dev, PCI_CAP_ID_PCIE) +
+					   PCI_EXP_DEVCAP) & PCI_EXP_DEVCAP_L1) >> 9;
+		if (limit != L1_LATENCY_NO_LIMIT && limit <= latency)
+			return false;
+	}
+
+	return true;
+}
+
+/*
+ * coreboot never turns on L1 for cards with their own PCIe switch, like Intel Arc: it
+ * compares with the latency the switch accepts, but only endpoints have that field, and
+ * it reads as 0. Without L1 there are no L1 substates either. Ask the endpoints instead.
+ */
+static void enable_switch_l1(const struct device *sw)
+{
+	const struct device *port = sw->upstream->dev;
+	const u32 l1 = PCIE_ASPM_L1 << 10;	/* in the Link Capabilities */
+	u16 sw_cap, port_cap;
+	u32 sw_link, port_link;
+
+	if (port->path.type != DEVICE_PATH_PCI || pcie_type(sw) != PCI_EXP_TYPE_UPSTREAM ||
+	    !sw->downstream)
+		return;
+
+	sw_cap = pci_find_capability(sw, PCI_CAP_ID_PCIE);
+	port_cap = pci_find_capability(port, PCI_CAP_ID_PCIE);
+	if (!port_cap)
+		return;
+
+	sw_link = pci_read_config32(sw, sw_cap + PCI_EXP_LNKCAP);
+	port_link = pci_read_config32(port, port_cap + PCI_EXP_LNKCAP);
+	if (!(sw_link & port_link & l1) ||
+	    !endpoints_accept_l1(sw->downstream, MAX(sw_link & PCI_EXP_LNKCAP_L1EL,
+						     port_link & PCI_EXP_LNKCAP_L1EL) >> 15))
+		return;
+
+	/* The upstream end of the link first */
+	pci_or_config16(port, port_cap + PCI_EXP_LNKCTL, PCIE_ASPM_L1);
+	pci_or_config16(sw, sw_cap + PCI_EXP_LNKCTL, PCIE_ASPM_L1);
+	printk(BIOS_INFO, "%s: ASPM L1 on for the PCIe switch\n", dev_path(sw));
 }
 
 static void aspm_options(void *unused)
@@ -550,11 +613,15 @@ static void aspm_options(void *unused)
 	const bool cpu_off = get_uint_option("pciexp_aspm_cpu", ASPM_L0S_L1) == ASPM_DISABLE;
 	const bool pch_off = get_uint_option("pciexp_aspm", ASPM_AUTO) == ASPM_DISABLE;
 
+	for (const struct device *dev = all_devices; dev; dev = dev->next)
+		if (is_dev_enabled(dev) && dev->path.type == DEVICE_PATH_PCI)
+			enable_switch_l1(dev);
+
 	for (const struct device *rp = all_devices; rp; rp = rp->next) {
 		const bool on_cpu = rp == DEV_PTR(pcie5_0) || rp == DEV_PTR(pcie4_0);
 
 		if (!is_dev_enabled(rp) || rp->path.type != DEVICE_PATH_PCI ||
-		    !is_root_port(rp) || !(on_cpu ? cpu_off : pch_off))
+		    pcie_type(rp) != PCI_EXP_TYPE_ROOT_PORT || !(on_cpu ? cpu_off : pch_off))
 			continue;
 
 		if (rp->downstream) {
@@ -568,7 +635,7 @@ static void aspm_options(void *unused)
 	}
 }
 
-/* Enumeration turned ASPM on */
+/* Enumeration turned ASPM on where it could */
 BOOT_STATE_INIT_ENTRY(BS_DEV_ENUMERATE, BS_ON_EXIT, aspm_options, NULL);
 
 /*

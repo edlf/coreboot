@@ -67,7 +67,7 @@ The ASUS `.CAP` update file has a 0x1000-byte header in front of the 16 MiB imag
 - Booting the edk2 payload, and Linux from NVMe
 - Ethernet (RTL8125) and Wi-Fi (AX210 in the x16 slot)
 - Power-off, reboot and S3 suspend (power LED blinks)
-- PCIe ASPM L1 on the CPU root ports (x16 slot and M.2_1), with L1.1 and L1.2 enabled on M.2_1
+- PCIe ASPM L1 on the CPU root ports (x16 slot and M.2_1), with L1.1 and L1.2 enabled on both
 - DMI (CPU to chipset link) ASPM L1, the FSP default. Not yet tested under coreboot; it worked
   under the vendor firmware.
 - Audio (ALC897) and SATA
@@ -126,8 +126,8 @@ entries and Secure Boot keys go too.
   the chipset.
 - **M.2_1 deep power saving:** L1.1 and L1.2, on by default. If the board does not start with a
   drive in M.2_1, take the drive out and turn the option off: clearing CMOS turns it on again.
-- **PCIEX16_1 deep power saving:** the same for the x16 slot, off by default and not tested. A card
-  that does not pull CLKREQ# low at power-on is left without it.
+- **PCIEX16_1 deep power saving:** the same for the x16 slot, on by default, not yet tested on this
+  board. A card that does not pull CLKREQ# low at power-on is left without it.
 - **SATA hot plug:** off by default.
 - **ErP Ready:** on by default. Cuts most of the standby power when the board is off or hibernating;
   only the power button can then turn it on, not the network, USB or a timer.
