@@ -8,6 +8,7 @@
 #include <baseboard/variant.h>
 #include <bootstate.h>
 #include <cf9_reset.h>
+#include <commonlib/helpers.h>
 #include <commonlib/region.h>
 #include <console/console.h>
 #include <cpu/intel/turbo.h>
@@ -33,6 +34,7 @@
 #include <soc/ramstage.h>
 #include <soc/systemagent.h>
 #include <static.h>
+#include <stdlib.h>
 #include <string.h>
 #include <superio/nuvoton/common/hwm.h>
 #include <types.h>
@@ -568,6 +570,55 @@ static void aspm_options(void *unused)
 
 /* Enumeration turned ASPM on */
 BOOT_STATE_INIT_ENTRY(BS_DEV_ENUMERATE, BS_ON_EXIT, aspm_options, NULL);
+
+/*
+ * coreboot allows only resizable BARs above 4 GiB. A single other prefetchable BAR of the
+ * same card, like that of the PCIe switch on Intel Arc cards, then keeps the prefetchable
+ * window of the root port below 4 GiB, where the large BAR does not fit, and the card gets
+ * no video memory at all. Allow all 64-bit prefetchable BARs behind PCIe ports there.
+ *
+ * ALWAYS_ALLOW_ABOVE_4G_ALLOCATION would also move the chipset's own devices, which
+ * 32-bit coreboot has to reach.
+ */
+struct card_ops {
+	struct device_operations ops;
+	void (*read_resources)(struct device *dev);
+};
+
+static void card_read_resources(struct device *dev)
+{
+	const unsigned long mask = IORESOURCE_MEM | IORESOURCE_PREFETCH | IORESOURCE_PCI64;
+
+	container_of(dev->ops, struct card_ops, ops)->read_resources(dev);
+
+	for (struct resource *res = dev->resource_list; res; res = res->next)
+		if ((res->flags & mask) == mask && !(res->flags & IORESOURCE_BRIDGE))
+			res->flags |= IORESOURCE_ABOVE_4G;
+}
+
+static void allow_cards_above_4g(void *unused)
+{
+	for (struct device *dev = all_devices; dev; dev = dev->next) {
+		struct card_ops *card;
+
+		if (!is_dev_enabled(dev) || dev->path.type != DEVICE_PATH_PCI ||
+		    dev->upstream->dev->path.type != DEVICE_PATH_PCI ||
+		    !dev->ops || !dev->ops->read_resources)
+			continue;
+
+		card = malloc(sizeof(*card));
+		if (!card)
+			return;
+
+		card->ops = *dev->ops;
+		card->read_resources = dev->ops->read_resources;
+		card->ops.read_resources = card_read_resources;
+		dev->ops = &card->ops;
+	}
+}
+
+/* After the cards are found, before their BARs are read */
+BOOT_STATE_INIT_ENTRY(BS_DEV_ENUMERATE, BS_ON_EXIT, allow_cards_above_4g, NULL);
 
 /* BAR Size field of the Resizable BAR control register: 0 = 1 MiB, 1 = 2 MiB, ... */
 #define REBAR_CTRL_BAR_SIZE_SHIFT	8
