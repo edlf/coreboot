@@ -211,6 +211,14 @@ static const struct sm_object graphics_memory = SM_DECLARE_ENUM({
 				SM_ENUM_VALUE_END		},
 });
 
+/* Applied by resizable_bar.c */
+static const struct sm_object resizable_bar = SM_DECLARE_BOOL({
+	.opt_name	= "resizable_bar",
+	.ui_name	= "Resizable BAR",
+	.ui_helptext	= "Off: the card starts with its own default, usually 256 MB.",
+	.default_value	= true,
+});
+
 /* The common option offers L0s too, which the vendor firmware does not use */
 static const struct sm_object pcie_aspm = SM_DECLARE_ENUM({
 	.opt_name	= "pciexp_aspm",
@@ -278,6 +286,7 @@ static struct sm_obj_form devices = {
 		&onboard_audio,
 		&onboard_lan,
 		&sata_hot_plug,
+		&resizable_bar,
 		&pcie_aspm,
 		&pcie_clk_pm,
 		&pcie_l1ss,

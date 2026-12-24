@@ -13,6 +13,7 @@ config BOARD_ASUS_PRIME_N100I_D_D4
 	select INTEL_GMA_HAVE_VBT
 	select MAINBOARD_HAS_TPM2
 	select MEMORY_MAPPED_TPM
+	select PCIEXP_SUPPORT_RESIZABLE_BARS
 	select SOC_INTEL_ALDERLAKE_PCH_N
 	select SOC_INTEL_COMMON_BLOCK_HDA_VERB
 	select SUPERIO_NUVOTON_COMMON_HWM
@@ -41,6 +42,16 @@ config PCIEXP_CLK_PM
 config PCIEXP_L1_SUB_STATE
 	default y
 
+# 64 GiB, enough to map all the memory of a graphics card. The size is applied by
+# resizable_bar.c, setup option "resizable_bar".
+config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS
+	default 36
+
+# edk2 would set every resizable BAR to its largest size after coreboot has placed
+# it, ignoring both the limit above and the setup option.
+config EDK2_CUSTOM_BUILD_PARAMS
+	default "--pcd gEfiMdeModulePkgTokenSpaceGuid.PcdPcieResizableBarSupport=FALSE" if PAYLOAD_EDK2
+
 # Runs the display driver of a graphics card, which has no picture before the
 # operating system otherwise
 config EDK2_LOAD_OPTION_ROMS
@@ -61,9 +72,9 @@ config DRIVERS_GENERIC_AMI_SMBIOS
 config DRIVERS_EFI_MAIN_FW_GUID
 	default "bab74475-acc3-4e85-89d8-b8b22ad2b556"
 
-# Default of the setup option "bios_lock"
+# Default of the setup option "bios_lock". Off with the log in flash, which has to stay writable.
 config BOOTMEDIA_SMM_BWP
-	default y
+	default y if !CONSOLE_SPI_FLASH
 
 # INTRUDER# is always asserted on this board, which would cause an SMI storm
 config SOC_INTEL_COMMON_BLOCK_SMM_TCO_INTRUDER_SMI_ENABLE

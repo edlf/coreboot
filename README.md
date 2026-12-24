@@ -312,6 +312,7 @@ boot entries and Secure Boot keys go too.
 | Devices | Graphics reserved memory | 64 MB |
 | | HD Audio, Realtek LAN | On |
 | | SATA hot plug (onboard connector) | Off |
+| | Resizable BAR (up to 64 GiB, not tested) | On |
 | | PCIe power saving (ASPM) | L1 |
 | | PCIe clock power management | On |
 | | PCIe L1 substates | L1.1 and L1.2 |
@@ -341,7 +342,7 @@ boot entries and Secure Boot keys go too.
 | Fans | Profile for each header, with a manual curve, and pump speed |
 | | Fan type: PWM by default for CPU_FAN, auto detect for the others |
 | Onboard Devices | Audio, LAN, ASMedia USB, SATA hot plug, CPU graphics, primary display |
-| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 (on) and the CPU x16 slot (off, not tested) |
+| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 (on) and the CPU x16 slot (off, tried with an Arc B580 on the ROG STRIX) |
 | Power | ErP Ready (on), wake on LAN / PCIe, daily start, power after AC loss |
 | Security | BIOS Lock (on), Intel Management Engine (on), TPM device (Intel PTT) |
 
