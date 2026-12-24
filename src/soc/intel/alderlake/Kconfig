@@ -587,9 +587,11 @@ config HAVE_BMP_LOGO_COMPRESS_LZMA
 	default n
 
 config SOC_INTEL_COMMON_BLOCK_ACPI_SLP_S0_FREQ_HZ
+	default 0x8000 if SOC_INTEL_ALDERLAKE_PCH_S
 	default 0x2005
 	help
-	  slp_s0_residency granularity in 122us ticks (i.e. ~8.2KHz).
+	  slp_s0_residency granularity in 122us ticks (i.e. ~8.2KHz), or in
+	  30.5us ticks (32.768KHz) on PCH-S.
 
 config SOC_INTEL_SPI_DEV_MAX
 	int

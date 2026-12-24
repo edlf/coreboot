@@ -153,7 +153,11 @@ extern struct device_operations pmc_ops;
 #define   HPR_CAUSE0_MI_HRPC		(1 << 9)
 #define   HPR_CAUSE0_MI_HR		(1 << 8)
 
+#if CONFIG(SOC_INTEL_ALDERLAKE_PCH_S)
+#define SLP_S0_RES			0x1098
+#else
 #define SLP_S0_RES			0x193c
+#endif
 
 #define CPPMVRIC			0x1B1C
 #define   XTALSDQDIS			(1 << 22)
