@@ -4,6 +4,7 @@
 #include <baseboard/erp_options.h>
 #include <baseboard/fan_options.h>
 #include <baseboard/memory_profile.h>
+#include <baseboard/variant.h>
 #include <baseboard/voltage.h>
 #include <boot/coreboot_tables.h>
 #include <bootstate.h>
@@ -792,15 +793,22 @@ static const struct sm_object _name = SM_DECLARE_BOOL({		\
 
 PCIE_PM_DEVICES(PCIE_PM_DEVICE)
 
-#ifdef M2_1_CLK
+#define PCIE_PM_CPU_HELP(_part)	"CPU slot." PCIE_PM_HELP \
+	" If the board does not start, remove the " _part " and turn this off."
+
 static const struct sm_object pcie_pm_m2_1 = SM_DECLARE_BOOL({
 	.opt_name	= M2_1_PM_OPTION,
 	.ui_name	= "M.2_1 deep power saving",
-	.ui_helptext	= "CPU slot." PCIE_PM_HELP
-			  " If the board does not start, remove the drive and turn this off.",
+	.ui_helptext	= PCIE_PM_CPU_HELP("drive"),
 	.default_value	= BOARD_PCIE_PM_DEFAULT,
 });
-#endif
+
+static const struct sm_object pcie_pm_x16 = SM_DECLARE_BOOL({
+	.opt_name	= X16_PM_OPTION,
+	.ui_name	= BOARD_X16_SLOT " deep power saving",
+	.ui_helptext	= PCIE_PM_CPU_HELP("card"),
+	.default_value	= X16_PM_DEFAULT,
+});
 #endif
 
 static struct sm_obj_form pci_express = {
@@ -813,9 +821,8 @@ static struct sm_obj_form pci_express = {
 		&pcie_aspm_cpu,
 		&pcie_aspm_pch,
 #if CONFIG(BOARD_ASUS_LGA1700_PCIE_PM)
-#ifdef M2_1_CLK
+		&pcie_pm_x16,
 		&pcie_pm_m2_1,
-#endif
 		PCIE_PM_DEVICES(OBJECT_POINTER)
 #endif
 		NULL

@@ -126,6 +126,8 @@ entries and Secure Boot keys go too.
   the chipset.
 - **M.2_1 deep power saving:** L1.1 and L1.2, on by default. If the board does not start with a
   drive in M.2_1, take the drive out and turn the option off: clearing CMOS turns it on again.
+- **PCIEX16_1 deep power saving:** the same for the x16 slot, off by default and not tested. A card
+  that does not pull CLKREQ# low at power-on is left without it.
 - **SATA hot plug:** off by default.
 - **ErP Ready:** on by default. Cuts most of the standby power when the board is off or hibernating;
   only the power button can then turn it on, not the network, USB or a timer.
@@ -154,8 +156,8 @@ entries and Secure Boot keys go too.
 
 - With `CONSOLE_SPI_FLASH`, the boot stops when the APs write to the flash console during the
   ramstage MTRR update. Use another console, or keep the APs from writing to flash.
-- L1.1 and L1.2 are off everywhere but on M.2_1. They need CLKREQ#, and which lines the other slots
-  and the LAN use, if any, is not known.
+- L1.1 and L1.2 are only available for M.2_1 and PCIEX16_1. They need CLKREQ#, and which lines the
+  chipset slots and the LAN use, if any, is not known.
 
 ### Untested
 

@@ -44,13 +44,16 @@
  *
  * A probe of the SRCCLKREQ# pads under the vendor firmware found SRCCLKREQ2# following
  * M.2_1, 15# M.2_2, 11# M.2_3 and 12# the M.2 Wi-Fi slot. 4# is always low, its device is
- * not known. No line reacted to the cards tried in the PCIe slots. That each device uses
+ * not known. No line reacted to the cards tried in the chipset PCIe slots. That each device uses
  * the clock output with the same number is an assumption, true on the ROG STRIX B760-I
  * and not tested here yet.
  *
  * M.2_1 is on a CPU root port and has its own option: M2_1_CLK is its clock and SRCCLKREQ#
- * number, M2_1_CLKREQ_PAD the pad of that signal. The vendor firmware uses L1.2 there too.
- * With the option on the idle package reaches C8, without it C3.
+ * number. The vendor firmware uses L1.2 there too. With the option on the idle package
+ * reaches C8, without it C3.
+ *
+ * X16_CLK is the same for PCIEX16(G5): SRCCLKREQ0# is low with a card that pulls CLKREQ#
+ * low, and high with the slot empty.
  */
 #define PCIE_PM_DEVICES(X)								\
 	X(pcie_pm_m2_2, "M.2_2", "Chipset slot.", 25, 15)				\
@@ -59,7 +62,7 @@
 #define BOARD_PCIE_PM_DEFAULT	true
 #define M2_1_PM_OPTION		"pcie_pm_m2_1"
 #define M2_1_CLK		2
-#define M2_1_CLKREQ_PAD		GPP_D2
+#define X16_CLK			0
 
 /* Names and texts of the setup menu */
 #define BOARD_AUDIO_OPTION	"onboard_audio"

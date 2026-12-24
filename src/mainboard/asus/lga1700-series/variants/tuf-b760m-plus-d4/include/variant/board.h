@@ -35,19 +35,23 @@
 	  "Off: its USB ports stop working, also for a keyboard used here.")
 
 /*
- * Clock power management and L1 substates for M.2_1, on a CPU root port (pcie_pm.c). The
- * other devices keep a free-running clock.
+ * Clock power management and L1 substates for M.2_1 and PCIEX16_1, on CPU root ports
+ * (pcie_pm.c): M2_1_CLK and X16_CLK are their clock and SRCCLKREQ# numbers. The other
+ * devices keep a free-running clock.
  *
- * The vendor firmware uses L1.2 there and has GPP_D2 (SRCCLKREQ2#) in native mode, high
- * while the drive was idle. That is the line of M.2_1, as on the ROG STRIX B760-I and the
+ * The vendor firmware uses L1.2 on M.2_1 and has GPP_D2 (SRCCLKREQ2#) in native mode, high
+ * while the drive was idle. That is its line, as on the ROG STRIX B760-I and the
  * PRIME Z790M-PLUS: with it Linux runs with L1.2 enabled on this link, and S3 works.
  * SRCCLKREQ11# from the shared table of board ID 0x39 hung.
+ *
+ * SRCCLKREQ0# is low with a card in PCIEX16_1 that pulls CLKREQ# low, and high with the
+ * slot empty. The clock output is assumed to be 0 as well.
  */
 #define PCIE_PM_DEVICES(X)
 #define BOARD_PCIE_PM_DEFAULT	true
 #define M2_1_PM_OPTION		"pcie_pm_m2_1"
 #define M2_1_CLK		2
-#define M2_1_CLKREQ_PAD		GPP_D2
+#define X16_CLK			0
 
 /* Names and texts of the setup menu */
 #define BOARD_AUDIO_OPTION	"onboard_audio"

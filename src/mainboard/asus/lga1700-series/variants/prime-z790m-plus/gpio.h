@@ -18,7 +18,8 @@
  *
  * SRCCLKREQ11#, 12# and 15# are native, as in the live registers, for the "pcie_pm_*" setup
  * options (board.h). 2# (M.2_1) and 4# (not known) stay GPIOs, as in the table: no root port
- * uses them. The M.2_1 option changes 2# and VGPIO_PCIE_76-79 (pcie_pm.c).
+ * uses them. The M.2_1 option changes 2# and VGPIO_PCIE_76-79, the x16 option 0# and
+ * VGPIO_PCIE_64-67 (pcie_pm.c).
  * Reset 0b00 is written RSMRST on GPP pads, the name of gpio_pch_s.c.
  */
 static const struct pad_config gpio_table[] = {

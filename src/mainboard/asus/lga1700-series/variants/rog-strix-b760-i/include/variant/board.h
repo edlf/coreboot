@@ -41,14 +41,17 @@
  *
  * Only these devices have their CLKREQ# wired to the PCH: a probe of the SRCCLKREQ# pads
  * under the vendor firmware found SRCCLKREQ2# following M.2_1, 4# the LAN and 11# M.2_2.
- * The PCIEX16 and M.2 Wi-Fi slots have none and always keep a free-running clock. Both
- * devices work with it, so their options are on by default.
+ * The M.2 Wi-Fi slot has none and always keeps a free-running clock. The LAN and M.2_2
+ * work with it, so their options are on by default.
  *
  * M.2_1 is on a CPU root port and has its own option: M2_1_CLK is its clock and SRCCLKREQ#
- * number, M2_1_CLKREQ_PAD the pad of that signal. It works here, although the vendor
- * firmware leaves L1 substates off on that port. It needs the CLKREQ# messages: without
+ * number. It works here, although the vendor firmware leaves L1 substates off on that
+ * port. It needs the CLKREQ# messages: without
  * them the port had no L1 substates capability and the drives never released the clock.
  * When off, M.2_1 keeps a free-running clock.
+ *
+ * X16_CLK is the same for the PCIEX16 slot: SRCCLKREQ0# is low with a card that pulls
+ * CLKREQ# low and high with the slot empty. The clock output is assumed to be 0 as well.
  *
  * Older test images stored other values as pcie_pm_m2_1, so the option has a new name.
  */
@@ -58,7 +61,7 @@
 #define BOARD_PCIE_PM_DEFAULT	true
 #define M2_1_PM_OPTION		"pcie_pm_m2_1_cpu"
 #define M2_1_CLK		2
-#define M2_1_CLKREQ_PAD		GPP_D2
+#define X16_CLK			0
 
 /* Names and texts of the setup menu */
 #define BOARD_AUDIO_OPTION	"onboard_audio"

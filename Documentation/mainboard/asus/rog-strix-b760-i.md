@@ -117,14 +117,17 @@ The options are those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with the
 - **PCI Express:** link speed for the PCIEX16(G5) slot, M.2_1 and the chipset slots, and ASPM
   for the CPU slots and the chipset devices.
 - **M.2_1**, **M.2_2** and **Intel LAN deep power saving:** L1.1 and L1.2, on by
-  default. Turn one off if its device goes missing or stops working. The vendor
+  default. A device that does not pull CLKREQ# low at power-on, for example behind an adapter
+  that does not connect it, is left without them. Turn one off if its device goes missing or stops
+  working. The vendor
   firmware does not use this on M.2_1. If the board does not start with a drive in M.2_1, take the
   drive out and turn the option off: clearing CMOS turns it on again.
+- **PCIEX16(G5) deep power saving:** the same for the x16 slot, off by default and not tested.
 
 ### Known issues
 
-- The PCIEX16(G5) and M.2 Wi-Fi slots have no CLKREQ# line, so their PCIe clocks always run and
-  L1 substates are not possible there.
+- L1 substates are off for the M.2 Wi-Fi slot, and its PCIe clock always runs: no CLKREQ# line
+  was found for it.
 
 ### Untested
 

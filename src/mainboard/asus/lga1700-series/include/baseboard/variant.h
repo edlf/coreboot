@@ -11,6 +11,10 @@
  * setup menu are in its include/variant/board.h.
  */
 
+/* pcie_pm.c and cfr.c. Off by default: L1.2 is not tested on the x16 slot yet. */
+#define X16_PM_OPTION	"pcie_pm_x16"
+#define X16_PM_DEFAULT	false
+
 /* bootblock.c: Super I/O setup, bits to clear and to set, in this order */
 #define SIO_GLOBAL	0xff	/* Global registers, no logical device */
 

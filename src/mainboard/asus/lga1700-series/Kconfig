@@ -195,20 +195,6 @@ config BOARD_ASUS_LGA1700_VOLTAGE_OPTIONS
 	  before, and an XMP profile still gets the DRAM voltage it asks for.
 	  If unsure, say N.
 
-config BOARD_ASUS_LGA1700_CLKREQ_DETECT
-	bool "Check CLKREQ# before using it for PCIe power saving"
-	depends on BOARD_ASUS_LGA1700_PCIE_PM
-	default n
-	help
-	  For the devices whose clock power management and L1 substates are
-	  turned on in the setup menu, let FSP check that the device pulls its
-	  CLKREQ# low at boot. If it does not, for example in an empty slot, FSP
-	  leaves the L1 substates and the CLKREQ# of that root port off.
-
-	  This only tests the CLKREQ# the board code assigns to the slot. It
-	  does not find a wrong assignment if something else pulls that line
-	  low. Not tested on hardware. If unsure, say N.
-
 # 64 GiB, enough to map all the memory of a graphics card. The size is applied by
 # mainboard.c, setup option "resizable_bar".
 config PCIEXP_DEFAULT_MAX_RESIZABLE_BAR_BITS

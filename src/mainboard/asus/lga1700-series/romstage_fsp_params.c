@@ -66,7 +66,7 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 	 * CLKREQ# messaging lets the CPU root ports ask the PCH for their reference
 	 * clock when leaving L1. The clocks are free-running with no CLKREQ# mapped,
 	 * so keep it off, or the next access to a device in L1 hangs the CPU. The M.2_1
-	 * setup option turns it on for that port (pcie_pm.c).
+	 * and x16 setup options turn it on for their port (pcie_pm.c).
 	 */
 	for (size_t i = 0; i < ARRAY_SIZE(memupd->FspmConfig.CpuPcieRpClockReqMsgEnable); i++)
 		memupd->FspmConfig.CpuPcieRpClockReqMsgEnable[i] = CONFIG(PCIEXP_CLK_PM);

@@ -341,7 +341,7 @@ boot entries and Secure Boot keys go too.
 | Fans | Profile for each header, with a manual curve, and pump speed |
 | | Fan type: PWM by default for CPU_FAN, auto detect for the others |
 | Onboard Devices | Audio, LAN, ASMedia USB, SATA hot plug, CPU graphics, primary display |
-| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 (on) |
+| PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 (on) and the CPU x16 slot (off, not tested) |
 | Power | ErP Ready (on), wake on LAN / PCIe, daily start, power after AC loss |
 | Security | BIOS Lock (on), Intel Management Engine (on), TPM device (Intel PTT) |
 
@@ -400,7 +400,7 @@ The same menus as on the TUF, with these differences:
 | Intel PTT (TPM 2.0) | Works | Works | Works | Works |
 | Serial number and UUID | Work | Work | Work | Work |
 | Fan control | Fan detected and running | Under load not tested | Works, the fans follow the load | Not tested, used without fans |
-| ASPM L1, clock PM, L1 substates | Active on the SSD, LAN and Wi-Fi | L1 works on the CPU slots, L1.2 is enabled on M.2_1. The CLKREQ# lines of the other slots are not known | L1 works. L1.1 and L1.2 work on M.2_1, M.2_2 and the LAN (Linux's igc driver keeps L1.2 off on the LAN) | L1 and L1.2 work on M.2_1, M.2_2, M.2_3 and the Wi-Fi card. The idle CPU package reaches C8 (88 % of the time), as with the vendor firmware |
+| ASPM L1, clock PM, L1 substates | Active on the SSD, LAN and Wi-Fi | L1 works on the CPU slots, L1.2 is enabled on M.2_1. The CLKREQ# lines of the chipset slots are not known | L1 works. L1.1 and L1.2 work on M.2_1, M.2_2 and the LAN (Linux's igc driver keeps L1.2 off on the LAN) | L1 and L1.2 work on M.2_1, M.2_2, M.2_3 and the Wi-Fi card. The idle CPU package reaches C8 (88 % of the time), as with the vendor firmware |
 
 ### Known issues and open points
 
@@ -414,6 +414,7 @@ The same menus as on the TUF, with these differences:
 - **ROG STRIX B760-I GAMING WIFI:** the CNVi Wi-Fi module has not been tried yet.
 - **TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI, PRIME Z790M-PLUS:** M.2_1 deep power saving is new.
   If the board does not start with a drive in M.2_1, take the drive out and turn the option off. Clearing CMOS turns it on again.
+  The same option for the CPU x16 slot is off by default and has not been tried yet. If the board does not start with it on, take the card out or clear CMOS.
 - **ROG STRIX B760-I GAMING WIFI:** XMP was tested with one kit (2x 32 GB, DDR5-6600) and an i3-12100. Its 6000
   profile hung in memory training at full speed, and boots at 5200 and 5600. If yours hangs, lower the maximum XMP speed. Intel's memory code picks a
   higher CAS latency than the profile asks for; the option XMP timings: Exact fixes that. There are no manual voltage options.
