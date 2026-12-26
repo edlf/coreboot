@@ -69,7 +69,7 @@ instead.
 - Booting Linux through edk2, and NVMe in M.2_1 and M.2_2
 - LAN, Wi-Fi, Bluetooth, USB and sound
 - HDMI and DisplayPort output
-- Power-off, reboot and S3 suspend
+- Power-off, also with ErP Ready on, reboot and S3 suspend (power LED blinks)
 - Fan control on CPU_FAN
 - Intel PTT (firmware TPM 2.0), and the serial number and UUID from the vendor's block
 - Booting and suspend with deep power saving on for every device. Which links reach L1.2 has not
@@ -99,6 +99,4 @@ Those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with these differences:
 
 - M.2_3, M.2_4 and SATA drives
 - The chassis fan and pump headers
-- The blinking power LED in S3
-- ErP Ready. If the power button does not turn the board on, disconnect it from mains power for a
-  moment, then set the option to Disabled
+- Hibernating with ErP Ready on

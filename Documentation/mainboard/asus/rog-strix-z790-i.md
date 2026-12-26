@@ -67,7 +67,7 @@ internally. The ASUS `.CAP` update file has a 0x1000-byte header in front of the
 ## Debugging
 
 There is no serial console. Use `CONSOLE_SPI_FLASH`, which writes the log to the flash chip. The
-board has no Q-LEDs either.
+board has no Q-LEDs either. The power LED only blinks in S3, not during memory training.
 
 ## Setup options
 
@@ -80,7 +80,9 @@ Those of the [ROG STRIX B760-I](rog-strix-b760-i.md#setup-options), with these d
   a Gen5 card or drive is unstable, choose Gen4.
 - **Deep power saving:** none, because the CLKREQ# lines of this board are not known. All PCIe clocks
   always run.
-- **ErP Ready:** none.
+- **ErP Ready:** also cuts the standby power of the USB ports, as on the
+  [ROG STRIX Z690-A](rog-strix-z690-a-d4.md). If the power button does not turn the board on, disconnect
+  it from mains power for a moment, then set the option to Disabled.
 
 ## Status
 

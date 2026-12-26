@@ -15,6 +15,12 @@
 #define CHASSIS_FANS(X)									\
 	X(chassis_fan, "Chassis fan", "CHA_FAN", 1, 0x09, BIT(3), 0xf4, 0, GPP_C13)
 
+/*
+ * High cuts the standby power of the USB ports. Same code in the vendor SMM module
+ * d36ddd2d-1c66-4210-b77a-2fd9f920e51f as on the ROG STRIX Z690-A. Not tested here.
+ */
+#define BOARD_USB_STANDBY_OFF_PIN	GPP_C20
+
 #define BOARD_CPU_FAN_NAME		"CPU_FAN"
 #define BOARD_CPU_FAN_HEADERS		"CPU_FAN header"
 #define BOARD_CPU_FAN_CAN_DETECT	1

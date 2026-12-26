@@ -28,8 +28,7 @@ config BOARD_ASUS_LGA1700_DDR5
 config BOARD_ASUS_LGA1700_COM1
 	bool
 
-# Deep S5 (ErP), in the Super I/O (smihandler.c). Not on the ROG STRIX Z790-I yet, which has
-# never been booted; its vendor firmware does the same as on the ROG STRIX Z690-A.
+# Deep S5 (ErP), in the Super I/O (smihandler.c)
 config BOARD_ASUS_LGA1700_ERP
 	bool
 
@@ -124,6 +123,8 @@ config BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
 config BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
 	select BOARD_ASUS_LGA1700_SERIES
 	select BOARD_ASUS_LGA1700_DDR5
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_PCH_POWER_LED
 	select BOARD_ROMSIZE_KB_32768
 	select NO_UART_ON_SUPERIO	# the vendor firmware leaves it off
 

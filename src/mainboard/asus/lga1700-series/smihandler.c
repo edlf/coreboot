@@ -35,7 +35,7 @@
 static void enter_deep_sleep(u8 slp_typ)
 {
 #ifdef BOARD_USB_STANDBY_OFF_PIN
-	/* First, and with the delay, as in the vendor module. gpio.h sets it low on each boot. */
+	/* First, and with the delay, as in the vendor module. gpio.h sets it back on each boot. */
 	const struct pad_config usb_off = PAD_CFG_GPO(BOARD_USB_STANDBY_OFF_PIN, 1, RSMRST);
 
 	gpio_configure_pads(&usb_off, 1);

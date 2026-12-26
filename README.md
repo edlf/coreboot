@@ -478,8 +478,6 @@ If the board stops booting with SAGV on, clear CMOS: it does not go back to the 
   turns it on again. A device that does not use its CLKREQ# line is left without it.
 - **ROG STRIX Z690-A GAMING WIFI D4:** XMP and voltage options are not available. This board sets the memory
   voltage in another way than the others, which has not been tried yet.
-- **ROG STRIX Z690-A GAMING WIFI D4:** ErP Ready is new and has not been tried yet. If the power button does not turn
-  the board on, disconnect it from mains power for a moment, then set the option to Disabled.
 
 ## Debugging a boot that fails
 
