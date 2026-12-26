@@ -6,9 +6,17 @@
 #include <fsp/api.h>
 
 /*
- * Raise the system agent voltage (memory controller) for an XMP profile, or put it back to the
- * default of the CPU without one. Call it on every boot before FSP-M, S3 resume included, once
- * SpdProfileSelected is final.
+ * Setup option "sa_voltage", the system agent (memory controller) voltage in mV. The limits are
+ * the board code's own: Intel allows up to 1500. 0, or a value out of range, is the CPU's default.
+ */
+#define SA_MV_MIN	900
+#define SA_MV_MAX	1350
+#define SA_MV_STEP	10
+
+/*
+ * Set the system agent voltage from SaVoltageMode and SaVoltageOverride, or put the default back.
+ * Call it on every boot right before FSP-M, S3 resume included. If the CPU refuses, FSP-M gets
+ * the default as well.
  */
 void mainboard_set_sa_voltage(FSPM_UPD *memupd);
 

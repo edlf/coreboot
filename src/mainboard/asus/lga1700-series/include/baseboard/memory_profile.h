@@ -23,10 +23,16 @@ _Static_assert(!CONFIG(BOARD_ASUS_LGA1700_SAGV_DEFAULT_ON) || CONFIG(BOARD_ASUS_
 #define XMP_MAX_SPEEDS(X)	X(2133) X(2400) X(2667) X(2933) X(3200) X(3600) X(4000)
 #endif
 
+/* Values of the setup option "xmp_gear" (DDR4), as in FSP-M GearRatio */
+#define XMP_GEAR_AUTO	0
+#define XMP_GEAR_1	1
+#define XMP_GEAR_2	2
+
 /*
  * Go back to the JEDEC timings without SA GV if memory init did not finish before with the
- * same SpdProfileSelected, SaGv, speed limit and DRAM voltage. On S3 resume, use what the
- * memory was trained with. Call it once both are set, before the voltages are.
+ * same SpdProfileSelected, SaGv, speed limit, gear and voltages. On S3 resume, use what the
+ * memory was trained with. Call it once both are set, before the voltages are. It also sets
+ * SaVoltageMode and SaVoltageOverride from the setup option "sa_voltage" (sa_voltage.h).
  *
  * Returns the manual DRAM voltage to use in mV, 0 for automatic. This is the setup option
  * "dram_voltage", unless memory init did not finish with it, the CMOS was cleared or the
@@ -35,9 +41,10 @@ _Static_assert(!CONFIG(BOARD_ASUS_LGA1700_SAGV_DEFAULT_ON) || CONFIG(BOARD_ASUS_
 unsigned int check_memory_profile(FSPM_UPD *memupd, bool cmos_cleared);
 
 /*
- * Set the speed limit of an XMP profile. Train the memory again if the profile, SA GV, the
- * limit or the manual DRAM voltage (0 for automatic) is not that of the saved training data, and
- * note that memory init has started. Call it last, right before FSP-M.
+ * Set the speed limit and the gear of an XMP profile. Train the memory again if the profile,
+ * SA GV, one of these, the system agent voltage or the manual DRAM voltage (0 for automatic) is
+ * not that of the saved training data, and note that memory init has started. Call it right
+ * before FSP-M, only mainboard_set_sa_voltage() comes later.
  */
 void start_profile_training(FSPM_UPD *memupd, unsigned int dram_mv);
 

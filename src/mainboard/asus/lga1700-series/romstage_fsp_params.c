@@ -143,8 +143,8 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 	}
 
 	/*
-	 * An XMP profile, SA GV or a DRAM voltage that did not train last time goes back to
-	 * JEDEC timings without SA GV. S3 resume keeps what the memory runs with.
+	 * An XMP profile, SA GV or a voltage that did not train last time goes back to JEDEC
+	 * timings without SA GV. S3 resume keeps what the memory runs with.
 	 */
 	if (CONFIG(BOARD_ASUS_LGA1700_XMP))
 		dram_mv = check_memory_profile(memupd, cmos_cleared);
@@ -160,10 +160,10 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 		mainboard_set_ddr4_profile(memupd, &dram_mv);
 	if (CONFIG(BOARD_ASUS_LGA1700_DDR5_XMP))
 		mainboard_set_ddr5_profile(memupd);
-	if (CONFIG(BOARD_ASUS_LGA1700_XMP))
+	if (CONFIG(BOARD_ASUS_LGA1700_XMP)) {
 		start_profile_training(memupd, dram_mv);
-	if (CONFIG(BOARD_ASUS_LGA1700_XMP_SA_VOLTAGE))
 		mainboard_set_sa_voltage(memupd);
+	}
 
 	/* The table turned the CPU LED off; memory training comes next */
 	if (CONFIG(BOARD_ASUS_LGA1700_QLED) &&

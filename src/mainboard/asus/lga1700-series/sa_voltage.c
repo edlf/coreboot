@@ -9,12 +9,6 @@
 #include <timer.h>
 #include <types.h>
 
-/*
- * What the vendor firmware uses for DDR4-3600 in gear 2 on the ROG STRIX Z690-A D4. FSP picks
- * gear 2 above 3200 MT/s. Without this it stays at the default of the CPU with XMP too.
- */
-#define XMP_SA_MV		1100
-
 /* The overclocking mailbox of the CPU: data in the low half, command in the high half */
 #define MSR_OC_MAILBOX		0x150
 #define  OC_BUSY		BIT(31)
@@ -55,50 +49,54 @@ static bool read_sa_voltage(uint32_t *data)
 	return oc_mailbox(OC_READ_VOLTAGE, data);
 }
 
-/* A fixed voltage in mV, or 0 for the default of the CPU */
+/*
+ * A fixed voltage in mV, or 0 for the default of the CPU. Only for romstage: FSP-S locks
+ * overclocking, and the CPU may not take mailbox commands after that.
+ */
 static bool set_sa_voltage(unsigned int mv)
 {
 	const uint32_t val = mv ? OC_FIXED_VOLTAGE | OC_VOLTAGE(mv) : 0;
 	uint32_t data = 0, cur;
 
-	if (!oc_mailbox(OC_GET_CAPABILITIES, &data) || !(data & OC_CAN_SET_VOLTAGE) ||
-	    !read_sa_voltage(&cur))
+	/* CPUs that are not made for overclocking may not let the voltage be changed */
+	if (!oc_mailbox(OC_GET_CAPABILITIES, &data) || !(data & OC_CAN_SET_VOLTAGE))
 		return false;
 
-	if ((cur & ~OC_RATIO_MASK) == val)
+	if (read_sa_voltage(&cur) && (cur & ~OC_RATIO_MASK) == val)
 		return true;
 
 	data = val;
-	if (!oc_mailbox(OC_WRITE_VOLTAGE, &data) || !read_sa_voltage(&data))
-		return false;
+	if (oc_mailbox(OC_WRITE_VOLTAGE, &data) && read_sa_voltage(&data) &&
+	    (data & ~OC_RATIO_MASK) == val) {
+		printk(BIOS_INFO, "System agent voltage: %u mV (0x%08x -> 0x%08x)\n", mv, cur,
+		       data);
+		return true;
+	}
 
-	printk(BIOS_INFO, "System agent voltage: %u mV (0x%08x -> 0x%08x)\n", mv, cur, data);
-	return (data & ~OC_RATIO_MASK) == val;
+	printk(BIOS_WARNING, "System agent voltage: could not set %u mV\n", mv);
+	return false;
 }
 
 void mainboard_set_sa_voltage(FSPM_UPD *memupd)
 {
 	FSP_M_CONFIG *cfg = &memupd->FspmConfig;
-
-	/* The CPU may keep the voltage over a reset, so put it back without XMP */
-	if (!cfg->SpdProfileSelected) {
-		set_sa_voltage(0);
-		return;
-	}
-
-	if (!set_sa_voltage(XMP_SA_MV)) {
-		printk(BIOS_WARNING, "System agent voltage not set, XMP uses the default\n");
-		return;
-	}
+	const unsigned int mv = cfg->SaVoltageMode ? cfg->SaVoltageOverride : 0;
 
 	/*
-	 * FSP-M compares the voltage with these and only writes if they differ. It starts the
-	 * overclocking watchdog of the PCH with 60 seconds when it does, which is less than
-	 * memory training can take. That is why the voltage is set here and not left to FSP-M.
-	 * SaOcSupport stays off, as it also turns on the overclocking code for the cores.
+	 * FSP-M compares the voltage with SaVoltageMode and SaVoltageOverride and only writes if
+	 * they differ. It starts the overclocking watchdog of the PCH with 60 seconds when it
+	 * does, which is less than memory training can take. That is why the voltage is set here
+	 * and not left to FSP-M. SaOcSupport stays off, as it also turns on the overclocking code
+	 * for the cores. The CPU may keep the voltage over a reset, so put the default back too.
 	 */
-	cfg->SaVoltageMode = 1;
-	cfg->SaVoltageOverride = XMP_SA_MV;
+	if (set_sa_voltage(mv) || !mv)
+		return;
+
+	printk(BIOS_WARNING, "System agent voltage not set, using the default\n");
+	cfg->SaVoltageMode = 0;
+	cfg->SaVoltageOverride = 0;
+	/* The CPU may have taken the voltage even though it could not be confirmed */
+	set_sa_voltage(0);
 }
 
 /* In case FSP-M has started the watchdog after all: nothing would reload it */

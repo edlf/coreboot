@@ -4,6 +4,7 @@
 #include <baseboard/erp_options.h>
 #include <baseboard/fan_options.h>
 #include <baseboard/memory_profile.h>
+#include <baseboard/sa_voltage.h>
 #include <baseboard/variant.h>
 #include <baseboard/voltage.h>
 #include <boot/coreboot_tables.h>
@@ -50,6 +51,37 @@ static const struct sm_object xmp_max_speed = SM_DECLARE_ENUM({
 				XMP_MAX_SPEEDS(XMP_MAX_SPEED_VALUE)
 				SM_ENUM_VALUE_END	},
 }, WITH_DEP_VALUES(&memory_profile, 2, 3));
+#endif
+
+#if CONFIG(BOARD_ASUS_LGA1700_DDR4_XMP)
+/* Applied by memory_profile.c */
+static const struct sm_object xmp_gear = SM_DECLARE_ENUM({
+	.opt_name	= "xmp_gear",
+	.ui_name	= "XMP gear",
+	.ui_helptext	= "Auto: Intel's choice. Gear 1: less latency. Gear 2: easier to train.",
+	.default_value	= XMP_GEAR_AUTO,
+	.values		= (const struct sm_enum_value[]) {
+				{ "Auto",	XMP_GEAR_AUTO	},
+				{ "Gear 1",	XMP_GEAR_1	},
+				{ "Gear 2",	XMP_GEAR_2	},
+				SM_ENUM_VALUE_END		},
+}, WITH_DEP_VALUES(&memory_profile, 2, 3));
+#endif
+
+#if CONFIG(BOARD_ASUS_LGA1700_XMP)
+/* Applied by memory_profile.c and sa_voltage.c */
+static const struct sm_object sa_voltage = SM_DECLARE_NUMBER({
+	.opt_name	= "sa_voltage",
+	.ui_name	= "System agent voltage (mV)",
+	.ui_helptext	= "Memory controller, K CPUs only. 900 to 1350 in steps of 10, anything"
+			  " else: CPU default. Too high can damage the CPU. If training hangs,"
+			  " turn the board off and on. If it crashes later, clear CMOS.",
+	.default_value	= 0,
+	.min		= 0,
+	.max		= SA_MV_MAX,
+	.step		= SA_MV_STEP,
+	.display_flags	= 0,
+});
 #endif
 
 #if CONFIG(BOARD_ASUS_LGA1700_DDR5_XMP)
@@ -325,6 +357,12 @@ static struct sm_obj_form memory = {
 #if CONFIG(BOARD_ASUS_LGA1700_DDR5_XMP)
 		&xmp_exact_timings,
 #endif
+#if CONFIG(BOARD_ASUS_LGA1700_DDR4_XMP)
+		&xmp_gear,
+#endif
+#if CONFIG(BOARD_ASUS_LGA1700_XMP)
+		&sa_voltage,
+#endif
 		&sagv,
 		NULL
 	},
@@ -437,7 +475,7 @@ CHASSIS_FANS(CHASSIS_FAN_PROFILE)
 static const struct sm_object _fan##_temp##_point = SM_DECLARE_NUMBER({		\
 	.opt_name	= #_fan "_temp" #_point,				\
 	.ui_name	= _label " point " #_point " temperature (C)",		\
-	.ui_helptext	= "Must rise from point to point, else Normal is used.", \
+	.ui_helptext	= "Must rise, else Normal is used.",			\
 	.default_value	= (_def_temp),						\
 	.min		= 0,							\
 	.max		= 100,							\
@@ -447,7 +485,7 @@ static const struct sm_object _fan##_temp##_point = SM_DECLARE_NUMBER({		\
 static const struct sm_object _fan##_duty##_point = SM_DECLARE_NUMBER({		\
 	.opt_name	= #_fan "_duty" #_point,				\
 	.ui_name	= _label " point " #_point " speed (%)",		\
-	.ui_helptext	= "Must not fall, else Normal is used. 100% from 95 C.", \
+	.ui_helptext	= "Must not fall, else Normal. 100% from 95 C.",	\
 	.default_value	= (_def_duty),						\
 	.min		= 0,							\
 	.max		= 100,							\
