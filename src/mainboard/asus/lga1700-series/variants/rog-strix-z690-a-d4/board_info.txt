@@ -1,5 +1,6 @@
 Category: desktop
-ROM package: unknown
+ROM IC: Macronix MX25L25673G (MX25L25673GZ4I-08G)
+ROM package: WSON-8
 ROM socketed: no
 Flashrom support: y
 Release year: 2021

@@ -6,6 +6,7 @@
 #include <baseboard/qled.h>
 #include <baseboard/variant.h>
 #include <baseboard/voltage.h>
+#include <baseboard/xmp_ddr4.h>
 #include <baseboard/xmp_ddr5.h>
 #include <cbmem.h>
 #include <console/console.h>
@@ -105,7 +106,7 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 	/*
 	 * Memory profile, setup option "memory_profile" (cfr.c). Default 0 is the
 	 * JEDEC SPD profile; 2 and 3 are XMP profiles 1 and 2. XMP needs higher voltages, so
-	 * it is only offered where setting them is known (voltage.c for DDR4, xmp_ddr5.c).
+	 * it is only offered where setting them is known (xmp_ddr4.c, xmp_ddr5.c).
 	 */
 	memupd->FspmConfig.SpdProfileSelected = CONFIG(BOARD_ASUS_LGA1700_XMP) ?
 						get_uint_option("memory_profile", 0) : 0;
@@ -153,7 +154,9 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 
 	/* After the GPIO table, which puts the pin controlled rails at their default */
 	if (CONFIG(BOARD_ASUS_LGA1700_VOLTAGES))
-		mainboard_set_voltages(memupd, cmos_cleared, &dram_mv);
+		mainboard_set_voltages(cmos_cleared);
+	if (CONFIG(BOARD_ASUS_LGA1700_DDR4_XMP))
+		mainboard_set_ddr4_profile(memupd, &dram_mv);
 	if (CONFIG(BOARD_ASUS_LGA1700_DDR5_XMP))
 		mainboard_set_ddr5_profile(memupd);
 	if (CONFIG(BOARD_ASUS_LGA1700_XMP))

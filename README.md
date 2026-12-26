@@ -31,7 +31,7 @@ device tree, memory slots, Super I/O setup and flash map. The directory also has
 
 | | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 |
 |---|---|---|---|---|---|
-| Flash chip | GigaDevice GD25B128ESIG, 16 MiB, 3.3 V, SOIC-8 (208 mil), soldered | GigaDevice GD25B128ESIG | XMC XM25QH256C, 32 MiB, 3.3 V, WSON-8, soldered (a clip does not fit: use a WSON-8 probe) | Two chips, 8 MiB and 16 MiB. The BIOS region is the whole 16 MiB one | One chip, 32 MiB |
+| Flash chip | GigaDevice GD25B128ESIG, 16 MiB, 3.3 V, SOIC-8 (208 mil), soldered | GigaDevice GD25B128ESIG | XMC XM25QH256C, 32 MiB, 3.3 V, WSON-8, soldered (a clip does not fit: use a WSON-8 probe) | Two chips, 8 MiB and 16 MiB. The BIOS region is the whole 16 MiB one | Macronix MX25L25673GZ4I-08G, 32 MiB, 3.3 V, WSON-8 (use a WSON-8 probe) |
 | Super I/O | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D |
 | Audio | Realtek ALC897 | Realtek ALC897 | Realtek ALC1168 | Realtek ALC897 | USB codec |
 | LAN | Realtek RTL8111H, 1 Gb/s | Realtek RTL8125, 2.5 Gb/s | Intel I226-V, 2.5 Gb/s | Intel I219-V, 1 Gb/s | Intel I225-V, 2.5 Gb/s |
@@ -414,7 +414,7 @@ The same menus as on the TUF, with these differences:
 
 | Menu | Options |
 |---|---|
-| Memory | SAGV only (off by default). No XMP: the memory runs at JEDEC speed |
+| Memory | JEDEC (default) or XMP profile 1 / 2 with a speed limit, SAGV (off by default) |
 | Voltages | None |
 | Fans | CPU_FAN, CHA_FAN1 to 5 and AIO_PUMP. Fan type: PWM by default for CPU_FAN, auto detect offered on all |
 | Onboard Devices | HDMI and DisplayPort audio, Intel LAN, SATA6G_1-4 controller, SATA6G_E controller, Wi-Fi, Bluetooth, SATA hot plug (SATA6G_1-4), CPU graphics, primary display |
@@ -446,7 +446,7 @@ If the board stops booting with SAGV on, clear CMOS: it does not go back to the 
 | SATA | Controller found, no drive tested | Works | Works | Controller found, no drive tested | Both controllers found, SATA6G_E in AHCI mode. No drive tested on SATA6G_1-4 or SATA6G_E |
 | Audio | Codec found, sound not tested | Works | Works | Controller found, sound not tested | Works |
 | USB | Keyboard and USB 3 drive work, not every port tested | Not every port tested | Works | Not every port tested | Works |
-| XMP | Boots with it; the voltage has not been measured | Option present, see the board's page | Works at 5200 and 5600 MT/s with an i3-12100, voltages checked. 6000 hung in training, see below | Option present, not tested | Not available. 4x 16 GB work at 3200 MT/s (JEDEC) |
+| XMP | Boots with it; the voltage has not been measured | Option present, see the board's page | Works at 5200 and 5600 MT/s with an i3-12100, voltages checked. 6000 hung in training, see below | Option present, not tested | New, not tested. The voltage control was tested from Linux. 4x 16 GB work at 3200 MT/s (JEDEC) |
 | Intel PTT (TPM 2.0) | Works | Works | Works | Works | Works |
 | Serial number and UUID | Work | Work | Work | Work | Work |
 | Fan control | Fan detected and running | Under load not tested | Works, the fans follow the load | Not tested, used without fans | Works on CPU_FAN, the other headers are not tested |
@@ -476,8 +476,8 @@ If the board stops booting with SAGV on, clear CMOS: it does not go back to the 
 - **ROG STRIX Z690-A GAMING WIFI D4:** deep power saving is new. If the board
   does not start with a drive in M.2_1 or a card in PCIEX16(G5), take it out and turn the option off. Clearing CMOS
   turns it on again. A device that does not use its CLKREQ# line is left without it.
-- **ROG STRIX Z690-A GAMING WIFI D4:** XMP and voltage options are not available. This board sets the memory
-  voltage in another way than the others, which has not been tried yet.
+- **ROG STRIX Z690-A GAMING WIFI D4:** XMP is new and has not been tested. If memory training hangs with it, turn the
+  board off and on again: it goes back to JEDEC speed. There are no manual voltage options.
 
 ## Debugging a boot that fails
 

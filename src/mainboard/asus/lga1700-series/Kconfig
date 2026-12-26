@@ -56,6 +56,18 @@ config BOARD_ASUS_LGA1700_QLED
 # Known voltage controls and XMP: the chip on the SMBus and the pins used by voltage.c
 config BOARD_ASUS_LGA1700_VOLTAGES
 	bool
+	select BOARD_ASUS_LGA1700_DDR4_XMP
+
+# The DRAM voltage is set by an embedded controller on the second eSPI chip select
+# (ec_voltage.c). No other rail is known, so only XMP uses it.
+config BOARD_ASUS_LGA1700_EC_DRAM_VOLTAGE
+	bool
+	select BOARD_ASUS_LGA1700_DDR4_XMP
+	select EC_ACPI
+
+# XMP on DDR4 (xmp_ddr4.c), needs one of the two above
+config BOARD_ASUS_LGA1700_DDR4_XMP
+	bool
 	select BOARD_ASUS_LGA1700_XMP
 
 # XMP on DDR5 (xmp_ddr5.c). Only for boards where register 3 of the chip in smbus_rail.c
@@ -112,6 +124,7 @@ config BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
 config BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
 	select BOARD_ASUS_LGA1700_SERIES
 	select BOARD_ASUS_LGA1700_COM1
+	select BOARD_ASUS_LGA1700_EC_DRAM_VOLTAGE
 	select BOARD_ASUS_LGA1700_ERP
 	select BOARD_ASUS_LGA1700_PCH_POWER_LED
 	select BOARD_ASUS_LGA1700_PCIE_PM

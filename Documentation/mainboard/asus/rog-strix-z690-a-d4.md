@@ -24,9 +24,12 @@ devices work (see Status). Keep a full backup and an external programmer ready.
 | Slots on the chipset | PCIEX16(G3) x4 (RP5), PCIEX1(G3) (RP3), M.2_2 (RP21), M.2_3 (RP25), M.2_4 (RP13 or SATA) |
 | SATA | SATA6G_1 to 4 are PCH ports 4 to 7. SATA6G_E is an ASMedia ASM1061/1062 on RP2 |
 | Display | HDMI on DDI B and DP on DDI C (from the vendor VBT), the other way round than on the B760 boards |
-| Flash | 32 MiB; BIOS region 0x700000-0x1FFFFFF. Chip and package not known yet |
+| Flash | Macronix MX25L25673GZ4I-08G, 32 MiB, WSON-8; BIOS region 0x700000-0x1FFFFFF |
 
 ## Flash layout and flashing
+
+The chip has no legs for a clip, so an external programmer needs a WSON-8 (8x6 mm) probe adapter, or
+wires soldered to the chip.
 
 Only the top 16 MiB of the chip are mapped below 4 GiB, so the FMAP, the settings store and the
 memory training cache must sit at 0x1000000 or above. The layout for flashrom:
@@ -85,9 +88,9 @@ LED that stays lit shows the stage.
 
 Those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with these differences:
 
-- **Memory profile** and **Voltages:** none, the memory runs at JEDEC speed. This board sets the memory
-  voltage through its embedded controller, which coreboot does not do yet.
-- **SA GV:** off by default. If the board stops booting with it, clear CMOS.
+- **Memory profile:** as on the TUF. The voltage of the XMP profile, at most 1.500 V, is set through the
+  board's embedded controller.
+- **Voltages:** none.
 - **Fans:** CPU_FAN, CHA_FAN1 to CHA_FAN5 and AIO_PUMP.
 - **Onboard Devices:** HDMI and DisplayPort audio, Intel LAN, the SATA6G_1-4 controller (also for a SATA
   drive in M.2_4), the SATA6G_E controller, Wi-Fi and Bluetooth.
@@ -97,6 +100,7 @@ Those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with these differences:
 
 ### Untested
 
+- XMP. The voltage control behind it was tested from Linux
 - M.2_3, M.2_4 and SATA drives
 - The chassis fan and pump headers
 - Hibernating with ErP Ready on

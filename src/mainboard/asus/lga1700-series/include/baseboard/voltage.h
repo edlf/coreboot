@@ -24,20 +24,20 @@
 #define PLL_TERM_MV_STEP	10
 
 #if ENV_SEPARATE_ROMSTAGE
-#include <fsp/api.h>
 #include <types.h>
 
 /*
- * Apply the voltage setup options. Call it before FSP-M, once SpdProfileSelected,
- * the SPD pointers and the board's GPIO table are set. If the DRAM voltage cannot
- * be set, an XMP profile is dropped in favour of JEDEC timings. On S3 resume the
- * board resets instead, as the memory can't change its profile then.
- *
- * "dram_mv" is the manual DRAM voltage, 0 for automatic. It is set to 0 if that
- * voltage is not used. With "defaults", for example after a CMOS clear, the options
- * for the other rails are ignored and each is set to its default.
+ * Set the DRAM voltage (voltage.c or ec_voltage.c). Returns true if the rail is at the
+ * requested voltage.
  */
-void mainboard_set_voltages(FSPM_UPD *memupd, bool defaults, unsigned int *dram_mv);
+bool set_dram_rail(unsigned int mv);
+
+/*
+ * Apply the setup options of the other rails (voltage.c). Call it once the board's GPIO table
+ * is set. With "defaults", for example after a CMOS clear, the options are ignored and each
+ * rail is set to its default.
+ */
+void mainboard_set_voltages(bool defaults);
 #endif
 
 #endif
