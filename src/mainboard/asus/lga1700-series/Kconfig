@@ -79,6 +79,10 @@ config BOARD_ASUS_LGA1700_DDR5_XMP
 config BOARD_ASUS_LGA1700_XMP
 	bool
 
+# Raise the system agent voltage for XMP through the CPU (sa_voltage.c), as the vendor does
+config BOARD_ASUS_LGA1700_XMP_SA_VOLTAGE
+	bool
+
 # Defaults of the setup options "sagv" and "energy_efficient_turbo", off without these.
 # With SA GV on by default a CMOS clear does not keep it off. Only for boards with XMP,
 # where memory_profile.c turns it off after a training that did not finish.
@@ -129,6 +133,7 @@ config BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
 	select BOARD_ASUS_LGA1700_PCH_POWER_LED
 	select BOARD_ASUS_LGA1700_PCIE_PM
 	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ASUS_LGA1700_XMP_SA_VOLTAGE
 	select BOARD_ROMSIZE_KB_32768
 	select DRIVERS_ASMEDIA_ASM1061	# SATA6G_E
 	select DRIVERS_UART_8250IO

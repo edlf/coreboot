@@ -10,6 +10,7 @@ romstage-y += romstage_fsp_params.c
 romstage-y += variants/$(VARIANT_DIR)/romstage.c
 romstage-$(CONFIG_BOARD_ASUS_LGA1700_PCIE_PM) += pcie_pm.c
 romstage-$(CONFIG_BOARD_ASUS_LGA1700_XMP) += memory_profile.c
+romstage-$(CONFIG_BOARD_ASUS_LGA1700_XMP_SA_VOLTAGE) += sa_voltage.c
 romstage-$(CONFIG_BOARD_ASUS_LGA1700_EC_DRAM_VOLTAGE) += ec_voltage.c
 romstage-$(CONFIG_BOARD_ASUS_LGA1700_VOLTAGES) += smbus_rail.c voltage.c
 romstage-$(CONFIG_BOARD_ASUS_LGA1700_DDR4_XMP) += xmp_ddr4.c

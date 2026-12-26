@@ -4,6 +4,7 @@
 #include <baseboard/memory_profile.h>
 #include <baseboard/power_led.h>
 #include <baseboard/qled.h>
+#include <baseboard/sa_voltage.h>
 #include <baseboard/variant.h>
 #include <baseboard/voltage.h>
 #include <baseboard/xmp_ddr4.h>
@@ -161,6 +162,8 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 		mainboard_set_ddr5_profile(memupd);
 	if (CONFIG(BOARD_ASUS_LGA1700_XMP))
 		start_profile_training(memupd, dram_mv);
+	if (CONFIG(BOARD_ASUS_LGA1700_XMP_SA_VOLTAGE))
+		mainboard_set_sa_voltage(memupd);
 
 	/* The table turned the CPU LED off; memory training comes next */
 	if (CONFIG(BOARD_ASUS_LGA1700_QLED) &&
