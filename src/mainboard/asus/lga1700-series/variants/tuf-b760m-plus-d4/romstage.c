@@ -8,6 +8,9 @@ const struct mb_cfg variant_mem_config = {
 	.type = MEM_TYPE_DDR4,
 	/* 4 DIMM slots */
 	.UserBd = BOARD_TYPE_DESKTOP_2DPC,
+	/* The SoC code always writes these; the values are the FSP-M defaults */
+	.ect = true,
+	.LpDdrDqDqsReTraining = 1,
 
 	.ddr_config = {
 		.dq_pins_interleaved = true,

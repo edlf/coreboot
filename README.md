@@ -3,23 +3,25 @@
 This tree adds [coreboot](https://coreboot.org) support, with an edk2 (UEFI) payload and a setup menu,
 for:
 
-| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS |
-|---|---|---|---|---|
-| Board directory (`src/mainboard/asus/`) | `prime-n100i-d-d4` | `lga1700-series`, variant `tuf-b760m-plus-d4` | `lga1700-series`, variant `rog-strix-b760-i` | `lga1700-series`, variant `prime-z790m-plus` |
-| CPU | Intel N100, soldered (Alder Lake-N) | LGA1700 | LGA1700 | LGA1700 |
-| Memory | DDR4 SO-DIMM, one slot | DDR4 DIMM, four slots | DDR5 DIMM, two slots | DDR5 DIMM, four slots |
-| Vendor BIOS used as reference | 0405 | 1846 | 1840 and 1846 | 1846 |
-| State | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing |
+| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 |
+|---|---|---|---|---|---|
+| Board directory (`src/mainboard/asus/`) | `prime-n100i-d-d4` | `lga1700-series`, variant `tuf-b760m-plus-d4` | `lga1700-series`, variant `rog-strix-b760-i` | `lga1700-series`, variant `prime-z790m-plus` | `lga1700-series`, variant `rog-strix-z690-a-d4` |
+| CPU | Intel N100, soldered (Alder Lake-N) | LGA1700 | LGA1700 | LGA1700 | LGA1700 |
+| Memory | DDR4 SO-DIMM, one slot | DDR4 DIMM, four slots | DDR5 DIMM, two slots | DDR5 DIMM, four slots | DDR4 DIMM, four slots |
+| Vendor BIOS used as reference | 0405 | 1846 | 1840 and 1846 | 1846 | 4601 and 4701 |
+| State | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing | Boots Linux, in testing |
 
-The upstream README is in [README_coreboot.md](README_coreboot.md). The TUF also has a
-[page of its own](Documentation/mainboard/asus/tuf-b760m-plus-d4.md) with more detail, and so does the
-[ROG](Documentation/mainboard/asus/rog-strix-b760-i.md).
+The upstream README is in [README_coreboot.md](README_coreboot.md). The LGA1700 boards also have pages
+with more detail: [TUF GAMING B760M-PLUS D4](Documentation/mainboard/asus/tuf-b760m-plus-d4.md),
+[ROG STRIX B760-I](Documentation/mainboard/asus/rog-strix-b760-i.md),
+[PRIME Z790M-PLUS](Documentation/mainboard/asus/prime-z790m-plus.md) and
+[ROG STRIX Z690-A](Documentation/mainboard/asus/rog-strix-z690-a-d4.md).
 
 The LGA1700 boards share their code in `src/mainboard/asus/lga1700-series`. What differs is in
 `variants/<board>/`: the fan headers, onboard devices and menu texts (`include/variant/board.h`), pads,
-device tree, memory slots, Super I/O setup and flash map. The directory also has drafts for the ROG STRIX
-B760-G GAMING WIFI, ROG STRIX Z690-A GAMING WIFI D4 and ROG STRIX Z790-I GAMING WIFI, which have never been
-booted.
+device tree, memory slots, Super I/O setup and flash map. The directory also has drafts for the
+[ROG STRIX B760-G GAMING WIFI](Documentation/mainboard/asus/rog-strix-b760-g.md) and
+[ROG STRIX Z790-I GAMING WIFI](Documentation/mainboard/asus/rog-strix-z790-i.md), which have never been booted.
 
 > **Before you flash:** read the whole chip with an external programmer and keep that file. It holds
 > the serial number, the UUID and the Intel ME data of your board, and nothing else does. A bad
@@ -27,15 +29,15 @@ booted.
 
 ## Hardware
 
-| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS |
-|---|---|---|---|---|
-| Flash chip | GigaDevice GD25B128ESIG, 16 MiB, 3.3 V, SOIC-8 (208 mil), soldered | GigaDevice GD25B128ESIG | XMC XM25QH256C, 32 MiB, 3.3 V, WSON-8, soldered (a clip does not fit: use a WSON-8 probe) | Two chips, 8 MiB and 16 MiB. The BIOS region is the whole 16 MiB one |
-| Super I/O | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D |
-| Audio | Realtek ALC897 | Realtek ALC897 | Realtek ALC1168 | Realtek ALC897 |
-| LAN | Realtek RTL8111H, 1 Gb/s | Realtek RTL8125, 2.5 Gb/s | Intel I226-V, 2.5 Gb/s | Intel I219-V, 1 Gb/s |
-| M.2 | One SSD slot (PCIe 3.0 x2 or SATA), one Wi-Fi slot | PCIe SSD slots | M.2_1 (CPU) and M.2_2 (chipset) SSD slots, one Wi-Fi slot (PCIe or CNVi) | M.2_1 (CPU), M.2_2 and M.2_3 (chipset; M.2_3 also SATA) SSD slots, one Wi-Fi slot (PCIe or CNVi) |
-| Fan headers | One, CHA_FAN | CPU_FAN, CHA_FAN1 to 3, AIO_PUMP | CPU_FAN, CHA_FAN, AIO_PUMP | CPU_FAN, CHA_FAN1 to 3, AIO_PUMP |
-| Display | HDMI, DisplayPort, VGA | HDMI, DisplayPort | HDMI, DisplayPort | HDMI, DisplayPort |
+| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 |
+|---|---|---|---|---|---|
+| Flash chip | GigaDevice GD25B128ESIG, 16 MiB, 3.3 V, SOIC-8 (208 mil), soldered | GigaDevice GD25B128ESIG | XMC XM25QH256C, 32 MiB, 3.3 V, WSON-8, soldered (a clip does not fit: use a WSON-8 probe) | Two chips, 8 MiB and 16 MiB. The BIOS region is the whole 16 MiB one | One chip, 32 MiB |
+| Super I/O | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D | Nuvoton NCT6798D |
+| Audio | Realtek ALC897 | Realtek ALC897 | Realtek ALC1168 | Realtek ALC897 | USB codec |
+| LAN | Realtek RTL8111H, 1 Gb/s | Realtek RTL8125, 2.5 Gb/s | Intel I226-V, 2.5 Gb/s | Intel I219-V, 1 Gb/s | Intel I225-V, 2.5 Gb/s |
+| M.2 | One SSD slot (PCIe 3.0 x2 or SATA), one Wi-Fi slot | PCIe SSD slots | M.2_1 (CPU) and M.2_2 (chipset) SSD slots, one Wi-Fi slot (PCIe or CNVi) | M.2_1 (CPU), M.2_2 and M.2_3 (chipset; M.2_3 also SATA) SSD slots, one Wi-Fi slot (PCIe or CNVi) | M.2_1 (CPU), M.2_2, M.2_3 and M.2_4 (chipset; M.2_4 also SATA) SSD slots. Wi-Fi is CNVi |
+| Fan headers | One, CHA_FAN | CPU_FAN, CHA_FAN1 to 3, AIO_PUMP | CPU_FAN, CHA_FAN, AIO_PUMP | CPU_FAN, CHA_FAN1 to 3, AIO_PUMP | CPU_FAN, CHA_FAN1 to 5, AIO_PUMP |
+| Display | HDMI, DisplayPort, VGA | HDMI, DisplayPort | HDMI, DisplayPort | HDMI, DisplayPort | HDMI, DisplayPort |
 
 ## Building
 
@@ -91,6 +93,17 @@ CONFIG_PAYLOAD_EDK2=y
 EOF
 ```
 
+Configuration for the ROG STRIX Z690-A GAMING WIFI D4:
+
+```bash
+cat > .config <<EOF
+CONFIG_VENDOR_ASUS=y
+CONFIG_BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4=y
+CONFIG_PAYLOAD_EDK2=y
+# CONFIG_CONSOLE_SERIAL is not set
+EOF
+```
+
 Then, for any board:
 
 ```bash
@@ -102,7 +115,8 @@ The result is `build/coreboot.rom`. Only its BIOS region has content: there is n
 ME firmware in it, so never write the whole file to the chip.
 
 Start from these short files, not from an older full `.config`. An older one can still select the
-default flash layout, which overwrites the serial number block.
+default flash layout, which overwrites the serial number block. On the ROG STRIX Z690-A it can also keep
+the PCIe L1 substates off.
 
 A full `.config` from before the LGA1700 boards were merged also holds the old paths of the flash map
 and the video BIOS table. Delete its `CONFIG_FMDFILE` and `CONFIG_INTEL_GMA_VBT_FILE` lines, then run
@@ -111,20 +125,20 @@ and the video BIOS table. Delete its `CONFIG_FMDFILE` and `CONFIG_INTEL_GMA_VBT_
 ## Flash layout
 
 All boards use the descriptor of the vendor firmware. The BIOS region is `0x500000-0xffffff` on the
-PRIME N100I-D and the TUF, `0x700000-0x1ffffff` on the ROG STRIX and `0x800000-0x17fffff` on the
+PRIME N100I-D and the TUF, `0x700000-0x1ffffff` on both ROG STRIX boards and `0x800000-0x17fffff` on the
 PRIME Z790M-PLUS:
 
-| Region | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | Content |
-|---|---|---|---|---|---|
-| `RW_MRC_CACHE` | `0x500000-0x50ffff` | the same | `0x1000000-0x100ffff` | `0x800000-0x80ffff` | Memory training results |
-| `SMMSTORE` | `0x510000-0x58ffff` | the same | `0x1010000-0x108ffff` | `0x810000-0x88ffff` | Setup options, boot entries, Secure Boot keys |
-| `FMAP` | `0x590000-0x590fff` | the same | `0x1090000-0x1090fff` | `0x890000-0x890fff` | Map of the regions |
-| `VENDOR_DMI` | `0x680000-0x680fff` | `0x6a0000-0x6a0fff` | `0x1290000-0x1291fff` | `0xa90000-0xa90fff` | Serial number and UUID, written by ASUS |
-| `COREBOOT` | `0x690000-0xffffff` | `0x6b0000-0xffffff` | `0x12a0000-0x1ffffff` | `0xaa0000-0x17fffff` | coreboot and the payload |
+| Region | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 | Content |
+|---|---|---|---|---|---|---|
+| `RW_MRC_CACHE` | `0x500000-0x50ffff` | the same | `0x1000000-0x100ffff` | `0x800000-0x80ffff` | `0x1000000-0x100ffff` | Memory training results |
+| `SMMSTORE` | `0x510000-0x58ffff` | the same | `0x1010000-0x108ffff` | `0x810000-0x88ffff` | `0x1010000-0x108ffff` | Setup options, boot entries, Secure Boot keys |
+| `FMAP` | `0x590000-0x590fff` | the same | `0x1090000-0x1090fff` | `0x890000-0x890fff` | `0x1090000-0x1090fff` | Map of the regions |
+| `VENDOR_DMI` | `0x680000-0x680fff` | `0x6a0000-0x6a0fff` | `0x1290000-0x1291fff` | `0xa90000-0xa90fff` | `0x1190000-0x1191fff` | Serial number and UUID, written by ASUS |
+| `COREBOOT` | `0x690000-0xffffff` | `0x6b0000-0xffffff` | `0x12a0000-0x1ffffff` | `0xaa0000-0x17fffff` | `0x11a0000-0x1ffffff` | coreboot and the payload |
 
-The ROG STRIX has a 32 MiB chip, but only its top 16 MiB (from `0x1000000`) can be read when the board
-starts. Everything coreboot reads has to be there: an image with the map of the regions below `0x1000000`
-stops with the CPU Q-LED lit. The vendor firmware also keeps what it needs at boot in the top 16 MiB.
+The ROG STRIX boards have a 32 MiB chip, but only its top 16 MiB (from `0x1000000`) can be read when the board
+starts. Everything coreboot reads has to be there: on the B760-I, an image with the map of the regions below
+`0x1000000` stops with the CPU Q-LED lit. The vendor firmware also keeps what it needs at boot in the top 16 MiB.
 `0x700000-0xffffff` is left unused.
 
 On the PRIME Z790M-PLUS the addresses count through both chips. The first 8 MiB, with the descriptor, the
@@ -133,7 +147,7 @@ BIOS region from address 0, so take `0x800000` off all addresses there.
 
 ### Serial number and UUID
 
-ASUS stores both in one block: 8 KiB on the ROG STRIX, 4 KiB on the others. coreboot leaves the
+ASUS stores both in one block: 8 KiB on the ROG STRIX boards, 4 KiB on the others. coreboot leaves the
 block where it is and reads the values from it (`src/drivers/generic/ami_smbios`), so the images you build
 hold no data of your board.
 
@@ -182,6 +196,16 @@ PRIME Z790M-PLUS, for `-p internal`:
 00aa0000:017fffff coreboot
 ```
 
+ROG STRIX Z690-A GAMING WIFI D4:
+
+```text
+01000000:0100ffff mrc_cache
+01010000:0108ffff settings
+01090000:01090fff fmap
+01190000:01191fff serial
+011a0000:01ffffff coreboot
+```
+
 Replace `PROGRAMMER` below with your flashrom programmer, for example `ch341a_spi`.
 
 ### From the vendor firmware
@@ -192,6 +216,12 @@ the serial number block:
 ```bash
 flashrom -p PROGRAMMER -l layout.txt -i mrc_cache -i settings -i fmap -i coreboot -N -w build/coreboot.rom
 ```
+
+The vendor firmware of the ROG STRIX Z690-A has the flash write protection on, so the first flash needs an
+external programmer (3.3 V).
+
+The first boot trains the memory without saved results. On the ROG STRIX Z690-A with 64 GB that took about a
+minute. Later boots are much faster.
 
 ### Updating coreboot
 
@@ -207,7 +237,7 @@ Settings that were saved before stay as they are, even if a new version has othe
 
 An image can be built to accept signed update files (UEFI capsules). It checks the signature and writes
 the update during a restart, even with **BIOS Lock** on. Only the `COREBOOT` region is replaced, so the settings and
-the serial number block stay. This has not been tried on the boards yet.
+the serial number block stay. This has not worked on the boards so far.
 
 > There is no second copy of the firmware on the chip. If the power fails during the update, or the new
 > version does not boot, you need the external programmer.
@@ -283,9 +313,10 @@ flashrom -p PROGRAMMER --ifd -i bios -N -w backup.rom
 
 ### Flashing from Linux
 
-`-p internal` works on the TUF and the ROG STRIX for the BIOS region. It has not been tried on the PRIME N100I-D. **BIOS Lock** is on
-by default and blocks this, so turn it off in the setup menu first and back on afterwards. The kernel may
-also need the `iomem=relaxed` parameter. An external programmer works either way.
+`-p internal` works on the TUF and both ROG STRIX boards for the BIOS region. It has not been tried on the
+PRIME N100I-D. **BIOS Lock** is on by default and blocks this, so
+turn it off in the setup menu first and back on afterwards. To build an image with it off by default, add
+`# CONFIG_BOOTMEDIA_SMM_BWP is not set` to `.config`, before `make olddefconfig`. The kernel may also need the `iomem=relaxed` parameter. An external programmer works either way.
 
 ## Setup options
 
@@ -341,7 +372,7 @@ boot entries and Secure Boot keys go too.
 | Voltages | None by default. With the build option "Voltage settings in the setup menu": DRAM, CPU input, PLL termination, CPU 1.8 V, chipset |
 | Fans | Profile for each header, with a manual curve, and pump speed |
 | | Fan type: PWM by default for CPU_FAN, auto detect for the others |
-| Onboard Devices | Audio, LAN, ASMedia USB, SATA hot plug, CPU graphics, primary display |
+| Onboard Devices | Audio, LAN, SATA, ASMedia USB, SATA hot plug, CPU graphics, primary display |
 | PCI Express | Resizable BAR (on, up to 64 GiB), link speeds, ASPM for CPU and chipset slots, deep power saving (L1.1 and L1.2) for M.2_1 and the CPU x16 slot (both on) |
 | Power | ErP Ready (on), wake on LAN / PCIe, daily start, power after AC loss |
 | Security | BIOS Lock (on), Intel Management Engine (on), TPM device (Intel PTT) |
@@ -358,7 +389,7 @@ The same menus as on the TUF, with these differences:
 | Memory | JEDEC (default) or XMP profile 1 / 2 with a speed limit and exact timings, SAGV |
 | Voltages | None |
 | Fans | CPU_FAN, CHA_FAN and AIO_PUMP. Fan type: PWM by default for CPU_FAN, auto detect offered on all |
-| Onboard Devices | Audio, Intel LAN, Wi-Fi, Bluetooth, SATA hot plug, CPU graphics, primary display |
+| Onboard Devices | Audio, Intel LAN, SATA, Wi-Fi, Bluetooth, SATA hot plug, CPU graphics, primary display |
 | PCI Express | Also deep power saving (L1.1 and L1.2) for M.2_2 and the Intel LAN. All three, with M.2_1, are on by default |
 
 More on the [page of the board](Documentation/mainboard/asus/rog-strix-b760-i.md#setup-options).
@@ -375,33 +406,51 @@ The same menus as on the TUF, with these differences:
 | Onboard Devices | Audio, Intel LAN, Wi-Fi, Bluetooth, SATA, SATA hot plug, CPU graphics, primary display |
 | PCI Express | Also deep power saving for M.2_2, M.2_3 and the M.2 Wi-Fi slot. All four, with M.2_1, are on by default |
 
+More on the [page of the board](Documentation/mainboard/asus/prime-z790m-plus.md#setup-options).
+
+### ROG STRIX Z690-A GAMING WIFI D4
+
+The same menus as on the TUF, with these differences:
+
+| Menu | Options |
+|---|---|
+| Memory | SAGV only (off by default). No XMP: the memory runs at JEDEC speed |
+| Voltages | None |
+| Fans | CPU_FAN, CHA_FAN1 to 5 and AIO_PUMP. Fan type: PWM by default for CPU_FAN, auto detect offered on all |
+| Onboard Devices | HDMI and DisplayPort audio, Intel LAN, SATA6G_1-4 controller, SATA6G_E controller, Wi-Fi, Bluetooth, SATA hot plug (SATA6G_1-4), CPU graphics, primary display |
+| PCI Express | Deep power saving (L1.1 and L1.2) for M.2_1 to M.2_4, PCIEX16(G5), PCIEX16(G3), PCIEX1(G3) and the Intel LAN. All eight are on by default |
+
+More on the [page of the board](Documentation/mainboard/asus/rog-strix-z690-a-d4.md#setup-options).
+
+If the board stops booting with SAGV on, clear CMOS: it does not go back to the defaults by itself.
+
 ## LEDs
 
 | Board | LED | Meaning |
 |---|---|---|
 | All | Power LED, slow blink | Asleep (S3) |
 | PRIME N100I-D D4, PRIME Z790M-PLUS | Power LED, fast blink | Memory training. If it never stops, the memory setup hangs: turn the board off and on |
-| TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI | Q-LED CPU, DRAM, VGA, BOOT | Boot stage. The one that stays lit shows where the boot stopped. Off when waking from sleep |
+| TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI, ROG STRIX Z690-A GAMING WIFI D4 | Q-LED CPU, DRAM, VGA, BOOT | Boot stage. The one that stays lit shows where the boot stopped. Off when waking from sleep |
 
 ## Status
 
-| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS |
-|---|---|---|---|---|
-| Boot to Linux through edk2 | Works | Works | Works | Works |
-| Picture in the edk2 menu | Works | Works | Works | Works |
-| Suspend (S3) | Works | Works | Works | Works |
-| NVMe, LAN, Wi-Fi | Work | Work | Work: M.2_1, M.2_2, Intel LAN, Wi-Fi card in the M.2 slot | Work: M.2_1, M.2_2, M.2_3, Intel LAN. Wi-Fi card in the M.2 slot found, connection not tested |
-| PCIe x16 slot | - | Works | Works | Not tested |
-| HDMI / DisplayPort | One digital output works, the other is unconfirmed | Both work | Both work | Not tested one by one |
-| VGA | Not tested | - | - | - |
-| SATA | Controller found, no drive tested | Works | Works | Controller found, no drive tested |
-| Audio | Codec found, sound not tested | Works | Works | Controller found, sound not tested |
-| USB | Keyboard and USB 3 drive work, not every port tested | Not every port tested | Works | Not every port tested |
-| XMP | Boots with it; the voltage has not been measured | Option present, see the board's page | Works at 5200 and 5600 MT/s with an i3-12100, voltages checked. 6000 hung in training, see below | Option present, not tested |
-| Intel PTT (TPM 2.0) | Works | Works | Works | Works |
-| Serial number and UUID | Work | Work | Work | Work |
-| Fan control | Fan detected and running | Under load not tested | Works, the fans follow the load | Not tested, used without fans |
-| ASPM L1, clock PM, L1 substates | Active on the SSD, LAN and Wi-Fi | L1 works on the CPU slots, L1.2 is enabled on M.2_1. The CLKREQ# lines of the chipset slots are not known | L1 works. L1.1 and L1.2 work on M.2_1, M.2_2 and the LAN (Linux's igc driver keeps L1.2 off on the LAN) | L1 and L1.2 work on M.2_1, M.2_2, M.2_3 and the Wi-Fi card. The idle CPU package reaches C8 (88 % of the time), as with the vendor firmware |
+| | PRIME N100I-D D4 | TUF GAMING B760M-PLUS D4 | ROG STRIX B760-I GAMING WIFI | PRIME Z790M-PLUS | ROG STRIX Z690-A GAMING WIFI D4 |
+|---|---|---|---|---|---|
+| Boot to Linux through edk2 | Works | Works | Works | Works | Works |
+| Picture in the edk2 menu | Works | Works | Works | Works | Not confirmed |
+| Suspend (S3) | Works | Works | Works | Works | Works |
+| NVMe, LAN, Wi-Fi | Work | Work | Work: M.2_1, M.2_2, Intel LAN, Wi-Fi card in the M.2 slot | Work: M.2_1, M.2_2, M.2_3, Intel LAN. Wi-Fi card in the M.2 slot found, connection not tested | Work: M.2_1, M.2_2, Intel LAN, onboard Wi-Fi and Bluetooth. M.2_3 and M.2_4 not tested |
+| PCIe x16 slot | - | Works | Works | Not tested | Card found in PCIEX16(G5) and PCIEX16(G3), not tested further |
+| HDMI / DisplayPort | One digital output works, the other is unconfirmed | Both work | Both work | Not tested one by one | Both work |
+| VGA | Not tested | - | - | - | - |
+| SATA | Controller found, no drive tested | Works | Works | Controller found, no drive tested | Both controllers found, SATA6G_E in AHCI mode. No drive tested on SATA6G_1-4 or SATA6G_E |
+| Audio | Codec found, sound not tested | Works | Works | Controller found, sound not tested | Works |
+| USB | Keyboard and USB 3 drive work, not every port tested | Not every port tested | Works | Not every port tested | Works |
+| XMP | Boots with it; the voltage has not been measured | Option present, see the board's page | Works at 5200 and 5600 MT/s with an i3-12100, voltages checked. 6000 hung in training, see below | Option present, not tested | Not available. 4x 16 GB work at 3200 MT/s (JEDEC) |
+| Intel PTT (TPM 2.0) | Works | Works | Works | Works | Works |
+| Serial number and UUID | Work | Work | Work | Work | Work |
+| Fan control | Fan detected and running | Under load not tested | Works, the fans follow the load | Not tested, used without fans | Works on CPU_FAN, the other headers are not tested |
+| ASPM L1, clock PM, L1 substates | Active on the SSD, LAN and Wi-Fi | L1 works on the CPU slots, L1.2 is enabled on M.2_1. The CLKREQ# lines of the chipset slots are not known | L1 works. L1.1 and L1.2 work on M.2_1, M.2_2 and the LAN (Linux's igc driver keeps L1.2 off on the LAN) | L1 and L1.2 work on M.2_1, M.2_2, M.2_3 and the Wi-Fi card. The idle CPU package reaches C8 (88 % of the time), as with the vendor firmware | L1 is on. The board works with deep power saving on, also after suspend. Whether each link reaches L1.2 has not been measured |
 
 ### Known issues and open points
 
@@ -410,12 +459,12 @@ The same menus as on the TUF, with these differences:
 - **PRIME N100I-D D4:** in-band ECC is untested. If the board hangs with it, turn it off and on; clear CMOS if
   that does not help.
 - **PRIME N100I-D D4:** SAGV together with XMP is untested.
-- **All:** updates without a programmer have not been tried on the boards yet.
+- **All:** update files (UEFI capsules) have not worked on the boards so far.
 - **TUF GAMING B760M-PLUS D4:** the fan type options have not been tried yet.
 - **ROG STRIX B760-I GAMING WIFI:** the CNVi Wi-Fi module has not been tried yet.
 - **TUF GAMING B760M-PLUS D4, ROG STRIX B760-I GAMING WIFI, PRIME Z790M-PLUS:** deep power saving for M.2_1 and the CPU x16 slot is new.
   If the board does not start with a drive or card there, take it out and turn the option off. Clearing CMOS turns it on again.
-  The x16 slot was tested on the ROG STRIX only, with an Arc B580 and a USB card.
+  The x16 slot was tested on the ROG STRIX B760-I only, with an Arc B580 and a USB card.
 - **ROG STRIX B760-I GAMING WIFI:** XMP was tested with one kit (2x 32 GB, DDR5-6600) and an i3-12100. Its 6000
   profile hung in memory training at full speed, and boots at 5200 and 5600. If yours hangs, lower the maximum XMP speed. Intel's memory code picks a
   higher CAS latency than the profile asks for; the option XMP timings: Exact fixes that. There are no manual voltage options.
@@ -424,13 +473,21 @@ The same menus as on the TUF, with these differences:
   board off and on again. It then starts at JEDEC speed without SAGV. Both options go back to their defaults, on a
   TUF built with the voltage settings also a manual DRAM voltage. New, not tested on the boards yet.
 - **TUF GAMING B760M-PLUS D4:** the maximum XMP speed has not been tried yet. Intel documents limits up to 2933 MT/s only.
+- **ROG STRIX Z690-A GAMING WIFI D4:** deep power saving is new. If the board
+  does not start with a drive in M.2_1 or a card in PCIEX16(G5), take it out and turn the option off. Clearing CMOS
+  turns it on again. A device that does not use its CLKREQ# line is left without it.
+- **ROG STRIX Z690-A GAMING WIFI D4:** XMP and voltage options are not available. This board sets the memory
+  voltage in another way than the others, which has not been tried yet.
+- **ROG STRIX Z690-A GAMING WIFI D4:** ErP Ready is new and has not been tried yet. If the power button does not turn
+  the board on, disconnect it from mains power for a moment, then set the option to Disabled.
 
 ## Debugging a boot that fails
 
 No board needs a serial adapter for this. With `CONFIG_CONSOLE_SPI_FLASH=y` in `.config`, coreboot
-writes its log to the flash chip, in the `CONSOLE` region (`0x591000-0x5b0fff`, on the ROG STRIX from
+writes its log to the flash chip, in the `CONSOLE` region (`0x591000-0x5b0fff`, on the ROG STRIX boards from
 `0x1091000`, on the PRIME Z790M-PLUS from `0x891000`). Read the chip with an external
-programmer afterwards. The boot can stop early in ramstage when several CPU cores write to the
+programmer afterwards. BIOS write protection is off in such an image, as the log has to stay writable, and
+the **BIOS Lock** option is hidden. The boot can stop early in ramstage when several CPU cores write to the
 log, so use this only to look for errors.
 
 When coreboot does boot, `sudo cbmem -c` prints the log (`util/cbmem`).

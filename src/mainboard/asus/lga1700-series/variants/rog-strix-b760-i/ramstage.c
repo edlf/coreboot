@@ -25,9 +25,9 @@ void variant_silicon_init_params(FSP_S_CONFIG *params)
 	 * not find it. coreboot follows the moved ports (pcie_rp_update_devicetree).
 	 */
 
-	/* Which of the 8 ports are wired is not known yet */
+	/* SATA6G_1-4 are ports 4-7 */
 	if (get_uint_option("sata_hot_plug", 0))
-		memset(params->SataPortsHotPlug, 1, sizeof(params->SataPortsHotPlug));
+		memset(&params->SataPortsHotPlug[4], 1, 4);
 }
 
 /*

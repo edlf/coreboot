@@ -37,6 +37,8 @@
 	  "Sound over the display outputs of the CPU graphics.")			\
 	X(onboard_lan, "Intel LAN",							\
 	  "Intel I226-V, 2.5 Gbit.")							\
+	X(onboard_sata, "SATA",								\
+	  "SATA6G connectors.")								\
 	X(onboard_wifi, "Wi-Fi",							\
 	  "Bluetooth has its own option.")						\
 	X(onboard_bluetooth, "Bluetooth",						\
@@ -46,6 +48,7 @@
 #define BOARD_AUDIO_OPTION	"display_audio"
 #define BOARD_X16_SLOT		"PCIEX16(G5)"
 #define BOARD_CPU_M2_SLOT	"M.2_2"	/* 00:06.0; M.2_1 on the other boards */
+#define BOARD_CPU_M2_GEN5_SLOT	"M.2_1"	/* 00:01.1, or on the chipset */
 #define BOARD_SATA_DRIVES	"drives on SATA6G_1 and SATA6G_2"
 /* "For the ..." */
 #define BOARD_PCH_SPEED_HELP								\

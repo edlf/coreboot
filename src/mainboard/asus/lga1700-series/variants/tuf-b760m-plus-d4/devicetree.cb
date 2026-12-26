@@ -8,20 +8,10 @@ chip soc/intel/alderlake
 	register "pmc_gpe0_dw1" = "GPP_VPGIO"
 	register "pmc_gpe0_dw2" = "GPD"
 
-	# PCIe clocks mirror the stock FSP inputs, recovered from the BIOS 1846
-	# VPD for ASUS board ID 0x39 (see bios-analysis/ASUS-AMI-BIOS-ANALYSIS.md):
-	#   SRC0 CPU RP2 (x16)   SRC2 PCH RP21   SRC4 PCH RP9    SRC5 LAN
-	#   SRC9 PCH RP4         SRC11 CPU RP1 (M.2_1)  SRC12 PCH RP13
-	#   SRC13 PCH RP25       SRC14 PCH RP5   SRC15 PCH RP1   others not used
-	# CLKREQ# n = SRC n only where stock NVS CQ00-CQ17 lists one: SRC 0, 2, 4,
-	# 5, 9, 13, 15 (stock capture 2026-12-20). SRC11/12/14 have no CLKREQ#.
-	# Stock CR00-CR17 do not decode as plain RP indices yet; the RTL8125 at
-	# 1c.2 (RP3) has no entry here, so it is probably SRC5 "LAN".
-	# DISABLED 2026-12-21: with this map (SRC5 = LAN, RPs on their SRCs) the
-	# NVMe on 00:06.0, the ASM2142 on 1c.0 and the RTL8125 on 1c.2 all showed
-	# "no endpoint" (console5.txt); with free-running clocks they were found
-	# (console4.txt). The per-RP clk_src/clk_req values below are kept for
-	# reference but ignored via PCIE_RP_CLK_SRC_UNUSED until the map is fixed.
+	# PCIe clocks: free-running, so no root port names a clock. The clock table in the
+	# vendor image (ASUS board ID 0x39) is shared by several boards and does not describe
+	# this one: with it the devices on 00:06.0, 1c.0 and 1c.2 were not found. The CLKREQ#
+	# lines known so far, of M.2_1 and PCIEX16(G5), are in variant/board.h.
 	register "pcie_clk_config_flag" = "{
 		[0 ... 17] = PCIE_CLK_FREE_RUNNING,
 	}"
@@ -66,7 +56,6 @@ chip soc/intel/alderlake
 			}"
 		end
 
-		# Vendor firmware had SATA hidden/disabled; enable all for discovery, trim later
 		device ref sata on
 			register "sata_salp_support" = "1"
 			# Only ports 4-7 exist: AHCI PI = 0xf0 with all 8 enabled
@@ -76,14 +65,11 @@ chip soc/intel/alderlake
 			}"
 		end
 
-		register "ddi_portB_config" = "1"
+		# From the vendor VBT: DisplayPort on DDI B (TC1, HPD GPP_I1), HDMI on DDI C
+		# (TC2, HPD GPP_I2). GPP_I3 and I4 are plain GPIOs here.
 		register "ddi_ports_config" = "{
-			[DDI_PORT_B] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
-			[DDI_PORT_C] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
 			[DDI_PORT_1] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
 			[DDI_PORT_2] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
-			[DDI_PORT_3] = DDI_ENABLE_HPD | DDI_ENABLE_DDC,
-			[DDI_PORT_4] = DDI_ENABLE_HPD,
 		}"
 
 		register "hybrid_storage_mode" = "true"
@@ -95,22 +81,19 @@ chip soc/intel/alderlake
 			.configure_ext_fivr = 1,
 		}"
 
-		# PCIe x16 slot (00:01.0, Gen5 x16). AX210 sat here under vendor fw.
+		# PCIEX16(G5) (00:01.0, CPU port #2)
 		device ref pcie5_0 on
 			register "cpu_pcie_rp[CPU_RP(2)]" = "{
-				.clk_src = 0,
-				.clk_req = 0,
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
 			smbios_slot_desc "SlotTypePciExpressGen5x16" "SlotLengthLong"
-					 "PCIEX16_1" "SlotDataBusWidth16X"
+					 "PCIEX16(G5)" "SlotDataBusWidth16X"
 		end
 
 		# M.2_1 (00:06.0, CPU Gen4 x4)
 		device ref pcie4_0 on
 			register "cpu_pcie_rp[CPU_RP(1)]" = "{
-				.clk_src = 11,
-				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_CLK_REQ_UNUSED,
+				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
 			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
 					 "M.2_1" "SlotDataBusWidth4X"
@@ -135,71 +118,45 @@ chip soc/intel/alderlake
 		# ASMedia ASM2142 USB 3.1 (x2 Gen3)
 		device ref pcie_rp1 on
 			register "pch_pcie_rp[PCH_RP(1)]" = "{
-				.clk_src = 15,
-				.clk_req = 15,
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_BUILT_IN,
 			}"
 		end
 
-		# Realtek RTL8125 2.5GbE (x1). Stock gives RP3 no clock entry; its
-		# clock is probably SRC5 (LAN, set above). Confirm with stock CR00-CR17.
+		# Realtek RTL8125 2.5GbE (x1)
 		device ref pcie_rp3 on
 			register "pch_pcie_rp[PCH_RP(3)]" = "{
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_BUILT_IN,
 			}"
 		end
 
-		# Stock clock map entries for RPs that were empty or absent under vendor
-		# fw. Enabled so the clock assignment matches stock; coreboot hides
-		# any port that does not exist.
-		device ref pcie_rp4 on
-			register "pch_pcie_rp[PCH_RP(4)]" = "{
-				.clk_src = 9,
-				.clk_req = 9,
-				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
-			}"
-		end
+		# The slots, from the slot table of the vendor image (DXE 8f4b8f82). FSP
+		# removes the root ports of empty ones.
+
+		# PCIEX16(G4), x4, 00:1c.4
 		device ref pcie_rp5 on
 			register "pch_pcie_rp[PCH_RP(5)]" = "{
-				.clk_src = 14,
-				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_CLK_REQ_UNUSED,
-			}"
-		end
-		device ref pcie_rp9 on
-			register "pch_pcie_rp[PCH_RP(9)]" = "{
-				.clk_src = 4,
-				.clk_req = 4,
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
-		end
-		device ref pcie_rp13 on
-			register "pch_pcie_rp[PCH_RP(13)]" = "{
-				.clk_src = 12,
-				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED | PCIE_RP_CLK_REQ_UNUSED,
-			}"
-		end
-		device ref pcie_rp21 on
-			register "pch_pcie_rp[PCH_RP(21)]" = "{
-				.clk_src = 2,
-				.clk_req = 2,
-				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
-			}"
+			smbios_slot_desc "SlotTypePciExpressGen4x16" "SlotLengthLong"
+					 "PCIEX16(G4)" "SlotDataBusWidth4X"
 		end
 
-		# x1, empty under vendor fw (slot or M.2 E-key?). No stock clock entry.
+		# PCIEX1(G4), 00:1d.0 under the vendor firmware (function swap)
 		device ref pcie_rp15 on
 			register "pch_pcie_rp[PCH_RP(15)]" = "{
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
+			smbios_slot_desc "SlotTypePciExpressGen4x1" "SlotLengthShort"
+					 "PCIEX1(G4)" "SlotDataBusWidth1X"
 		end
 
-		# x4 Gen4, hotplug-capable, empty under vendor fw (likely M.2_2)
+		# M.2_2 (x4 Gen4), 00:1a.0
 		device ref pcie_rp25 on
 			register "pch_pcie_rp[PCH_RP(25)]" = "{
-				.clk_src = 13,
-				.clk_req = 13,
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_2" "SlotDataBusWidth4X"
 		end
 
 		device ref pch_espi on

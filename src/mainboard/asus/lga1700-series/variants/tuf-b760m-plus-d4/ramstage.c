@@ -13,17 +13,14 @@
 #include <string.h>
 #include <timer.h>
 
-/*
- * No clock PM or L1 substates: the slots' CLKREQ# lines are not wired to the PCH. On a
- * B760 board of the same family the series resistors between the M.2 and PCIe slots and
- * the PCH CLKREQ# pins are not fitted, no SRCCLKREQ# pad changes state here, and mapping
- * SRC11 to M.2_1 froze.
- */
 void variant_silicon_init_params(FSP_S_CONFIG *params)
 {
-	/* Vendor firmware had function swap on (RP15 showed up at 1d.0) */
-	params->PcieRpFunctionSwap = 0;
-	params->CpuPcieRpFunctionSwap = 0;
+	/*
+	 * PCH root port function swap stays at the FSP default (on), as in the vendor
+	 * firmware: RP9 (1d.0) is not used here, so without the swap a card in PCIEX1(G4)
+	 * at 1d.6 would have no function 0 and the OS would not find it. coreboot follows
+	 * the moved ports (pcie_rp_update_devicetree).
+	 */
 
 	/* Only ports 4-7 exist */
 	if (get_uint_option("sata_hot_plug", 0))

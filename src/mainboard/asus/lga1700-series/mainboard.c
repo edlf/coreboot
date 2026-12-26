@@ -493,6 +493,9 @@ static void onboard_soc_devices(void *unused)
 {
 	if (!get_uint_option(BOARD_AUDIO_OPTION, 1))
 		DEV_PTR(hda)->enabled = 0;
+	/* With the device gone the SoC code sets FSP-S SataEnable off */
+	if (!get_uint_option("onboard_sata", 1))
+		DEV_PTR(sata)->enabled = 0;
 	variant_soc_devices();
 }
 
@@ -618,7 +621,8 @@ static void aspm_options(void *unused)
 			enable_switch_l1(dev);
 
 	for (const struct device *rp = all_devices; rp; rp = rp->next) {
-		const bool on_cpu = rp == DEV_PTR(pcie5_0) || rp == DEV_PTR(pcie4_0);
+		const bool on_cpu = rp == DEV_PTR(pcie5_0) || rp == DEV_PTR(pcie5_1) ||
+				    rp == DEV_PTR(pcie4_0);
 
 		if (!is_dev_enabled(rp) || rp->path.type != DEVICE_PATH_PCI ||
 		    pcie_type(rp) != PCI_EXP_TYPE_ROOT_PORT || !(on_cpu ? cpu_off : pch_off))

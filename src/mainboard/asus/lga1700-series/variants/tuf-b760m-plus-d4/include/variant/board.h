@@ -31,11 +31,13 @@
 	  "Off: no HDMI and DisplayPort sound from the CPU graphics either.")	\
 	X(onboard_lan, "Realtek LAN",							\
 	  "2.5 Gbit.")									\
+	X(onboard_sata, "SATA",								\
+	  "SATA6G connectors.")								\
 	X(onboard_asmedia_usb, "ASMedia USB 3.2 controller",				\
 	  "Off: its USB ports stop working, also for a keyboard used here.")
 
 /*
- * Clock power management and L1 substates for M.2_1 and PCIEX16_1, on CPU root ports
+ * Clock power management and L1 substates for M.2_1 and PCIEX16(G5), on CPU root ports
  * (pcie_pm.c): M2_1_CLK and X16_CLK are their clock and SRCCLKREQ# numbers. The other
  * devices keep a free-running clock.
  *
@@ -44,7 +46,7 @@
  * PRIME Z790M-PLUS: with it Linux runs with L1.2 enabled on this link, and S3 works.
  * SRCCLKREQ11# from the shared table of board ID 0x39 hung.
  *
- * SRCCLKREQ0# is low with a card in PCIEX16_1 that pulls CLKREQ# low, and high with the
+ * SRCCLKREQ0# is low with a card in PCIEX16(G5) that pulls CLKREQ# low, and high with the
  * slot empty. The clock output is assumed to be 0 as well.
  */
 #define PCIE_PM_DEVICES(X)
@@ -55,7 +57,7 @@
 
 /* Names and texts of the setup menu */
 #define BOARD_AUDIO_OPTION	"onboard_audio"
-#define BOARD_X16_SLOT		"PCIEX16_1"
+#define BOARD_X16_SLOT		"PCIEX16(G5)"
 #define BOARD_SATA_DRIVES	"SATA drives"
 /* "For the ..." */
 #define BOARD_PCH_SPEED_HELP								\

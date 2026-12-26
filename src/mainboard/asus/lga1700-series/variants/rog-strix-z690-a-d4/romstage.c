@@ -18,7 +18,7 @@ const struct mb_cfg variant_mem_config = {
 	},
 };
 
-/* The usual addresses, as on the TUF GAMING B760M-PLUS D4; not yet seen on this board */
+/* All four seen with a module on the board */
 const struct mem_spd variant_spd_info = {
 	.topo = MEM_TOPO_DIMM_MODULE,
 	.smbus = {

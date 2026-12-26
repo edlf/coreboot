@@ -51,7 +51,7 @@ static void select_spd_page_0(void)
 /* Boards without Q-LEDs blink the power LED during memory init instead */
 static bool power_led_shows_memory_init(void)
 {
-	return CONFIG(BOARD_ASUS_LGA1700_ERP) && !CONFIG(BOARD_ASUS_LGA1700_QLED);
+	return CONFIG(BOARD_ASUS_LGA1700_SIO_POWER_LED) && !CONFIG(BOARD_ASUS_LGA1700_QLED);
 }
 
 void mainboard_memory_init_params(FSPM_UPD *memupd)
@@ -76,6 +76,11 @@ void mainboard_memory_init_params(FSPM_UPD *memupd)
 		pcie_speed_control_to_upd(get_uint_option("pcie_m2_1_speed", SPEED_AUTO));
 	memupd->FspmConfig.CpuPcieRpPcieSpeed[1] =
 		pcie_speed_control_to_upd(get_uint_option("pcie_x16_speed", SPEED_AUTO));
+#ifdef BOARD_CPU_M2_GEN5_SLOT
+	/* An M.2 slot on the second x16 root port (00:01.1) */
+	memupd->FspmConfig.CpuPcieRpPcieSpeed[2] =
+		pcie_speed_control_to_upd(get_uint_option("pcie_m2_gen5_speed", SPEED_AUTO));
+#endif
 
 	/* Audio setup option; mainboard.c drops the device to match */
 	if (!get_uint_option(BOARD_AUDIO_OPTION, 1))

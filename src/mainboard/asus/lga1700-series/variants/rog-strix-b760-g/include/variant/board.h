@@ -30,6 +30,8 @@
 	  "Off: no HDMI and DisplayPort sound from the CPU graphics either.")	\
 	X(onboard_lan, "Intel LAN",							\
 	  "Intel I226-V, 2.5 Gbit.")							\
+	X(onboard_sata, "SATA",								\
+	  "SATA6G connectors.")								\
 	X(onboard_wifi, "Wi-Fi",							\
 	  "Bluetooth has its own option.")						\
 	X(onboard_bluetooth, "Bluetooth",						\

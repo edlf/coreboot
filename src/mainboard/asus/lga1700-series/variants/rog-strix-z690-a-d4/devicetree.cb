@@ -9,53 +9,56 @@ chip soc/intel/alderlake
 	register "pmc_gpe0_dw2" = "GPD"
 
 	# PCIe clocks: free-running, no CLKREQ#. The clock table in the vendor image is
-	# shared by six ASUS board IDs and was not reliable on the ROG STRIX B760-I, and
-	# which SRCCLKREQ# pads are wired is not known, so no root port names a clock.
+	# shared by six ASUS board IDs and was not reliable on the ROG STRIX B760-I.
+	# Measured under the vendor firmware: SRCCLKREQ0# (GPP_D0) is PCIEX16(G5), 1# (GPP_D1)
+	# PCIEX16(G3), 12# (GPP_H6) PCIEX1(G3), 5# (GPP_D12) the LAN, 2# M.2_1, 10# M.2_2,
+	# 11# M.2_3 and 8# M.2_4. No root port below names a clock: the "pcie_pm_*" setup
+	# options replace the free-running clock of single devices (pcie_pm.c).
 	register "pcie_clk_config_flag" = "{
 		[0 ... 17] = PCIE_CLK_FREE_RUNNING,
 	}"
 
 	device domain 0 on
-		# Subsystem IDs: still to be read on the board (lspci -nn under stock)
+		# Subsystem IDs as set by the vendor firmware (lspci, BIOS 4601): 1043:8694 on all
+		# SoC/PCH devices, HD Audio included, except the Wi-Fi
+		subsystemid 0x1043 0x8694 inherit
 
 		# Overcurrent map from the vendor PEIM ce19678f, which overwrites the table shared
-		# by several board IDs with it. On the ROG STRIX B760-I the same function holds
-		# exactly the map of the xHCI registers; here it is still to be compared with them
+		# by several board IDs with it, and the same as in the xHCI registers under it
 		# (U2OCM/U3OCM). All eight OC# pads are native (gpio.h). The USB 2 tuning of the
-		# vendor image is that of USB2_PORT_MID on every port. Ports, from the vendor setup
-		# and ACPI (SSDT xh_adls3), to be checked with a stick walk: HS01/SS01+SS02
-		# U32G2X2_C1, HS03/SS03+SS04 U32G2X2_C3, HS05/SS05 U32G2_C5, HS06/SS06 U32G2_6,
-		# HS07/SS07 U32G2_7, HS08/SS08 U32G1_8, HS09/SS09 U32G1_9, HS10/SS10 hub (U32G1_E1
-		# to E4), HS11 and HS12 USB 2.0 ports, HS13 USB 2.0 hub, HS14 Bluetooth. HS02 and
-		# HS04 are internal or unused (HS02 is the Aura controller on the B760-I).
+		# vendor image is that of USB2_PORT_MID on every port.
+		#
+		# Port names as in the vendor setup, matched through its variable offsets and ACPI
+		# (SSDT xh_adls3); to be checked with a stick walk. HS02, HS04, HS13 and HS14 are
+		# not on its USB page; those and the hubs as seen with lsusb.
 		device ref xhci on
 			register "usb2_ports" = "{
-				[0]  = USB2_PORT_MID(OC0),
-				[1]  = USB2_PORT_MID(OC_SKIP),
-				[2]  = USB2_PORT_MID(OC1),
-				[3]  = USB2_PORT_MID(OC_SKIP),
-				[4]  = USB2_PORT_MID(OC3),
-				[5]  = USB2_PORT_MID(OC2),
-				[6]  = USB2_PORT_MID(OC2),
-				[7]  = USB2_PORT_MID(OC5),
-				[8]  = USB2_PORT_MID(OC5),
-				[9]  = USB2_PORT_MID(OC4),
-				[10] = USB2_PORT_MID(OC7),
-				[11] = USB2_PORT_MID(OC7),
-				[12] = USB2_PORT_MID(OC6),
-				[13] = USB2_PORT_MID(OC_SKIP),
+				[0]  = USB2_PORT_MID(OC0),	/* U32G2X2_C1 */
+				[1]  = USB2_PORT_MID(OC_SKIP),	/* USB audio codec (0b05:1a16) */
+				[2]  = USB2_PORT_MID(OC1),	/* U32G2X2_C3 */
+				[3]  = USB2_PORT_MID(OC_SKIP),	/* Aura LED controller */
+				[4]  = USB2_PORT_MID(OC3),	/* U32G2_C5 */
+				[5]  = USB2_PORT_MID(OC2),	/* U32G2_6 */
+				[6]  = USB2_PORT_MID(OC2),	/* U32G2_7 */
+				[7]  = USB2_PORT_MID(OC5),	/* U32G1_8 */
+				[8]  = USB2_PORT_MID(OC5),	/* U32G1_9 */
+				[9]  = USB2_PORT_MID(OC4),	/* hub: U32G1_E1 to E4 */
+				[10] = USB2_PORT_MID(OC7),	/* USB11 */
+				[11] = USB2_PORT_MID(OC7),	/* USB12 */
+				[12] = USB2_PORT_MID(OC6),	/* USB 2.0 hub */
+				[13] = USB2_PORT_MID(OC_SKIP),	/* Bluetooth */
 			}"
 			register "usb3_ports" = "{
-				[0] = USB3_PORT_DEFAULT(OC0),
-				[1] = USB3_PORT_DEFAULT(OC0),
-				[2] = USB3_PORT_DEFAULT(OC1),
-				[3] = USB3_PORT_DEFAULT(OC1),
-				[4] = USB3_PORT_DEFAULT(OC3),
-				[5] = USB3_PORT_DEFAULT(OC2),
-				[6] = USB3_PORT_DEFAULT(OC2),
-				[7] = USB3_PORT_DEFAULT(OC5),
-				[8] = USB3_PORT_DEFAULT(OC5),
-				[9] = USB3_PORT_DEFAULT(OC4),
+				[0] = USB3_PORT_DEFAULT(OC0),	/* U32G2X2_C1 */
+				[1] = USB3_PORT_DEFAULT(OC0),	/* U32G2X2_C1 */
+				[2] = USB3_PORT_DEFAULT(OC1),	/* U32G2X2_C3 */
+				[3] = USB3_PORT_DEFAULT(OC1),	/* U32G2X2_C3 */
+				[4] = USB3_PORT_DEFAULT(OC3),	/* U32G2_C5 */
+				[5] = USB3_PORT_DEFAULT(OC2),	/* U32G2_6 */
+				[6] = USB3_PORT_DEFAULT(OC2),	/* U32G2_7 */
+				[7] = USB3_PORT_DEFAULT(OC5),	/* U32G1_8 */
+				[8] = USB3_PORT_DEFAULT(OC5),	/* U32G1_9 */
+				[9] = USB3_PORT_DEFAULT(OC4),	/* hub: U32G1_E1 to E4 */
 			}"
 		end
 
@@ -107,6 +110,8 @@ chip soc/intel/alderlake
 
 		# The CNVi pads (GPP_J2-5, GPP_D5/D6) are native in the vendor table
 		device ref cnvi_wifi on
+			# The ID of the module, by which Linux chooses its settings
+			subsystemid 0x8086 0x0074
 			register "cnvi_bt_core" = "true"
 			register "cnvi_bt_audio_offload" = "false"
 			chip drivers/wifi/generic
@@ -119,7 +124,7 @@ chip soc/intel/alderlake
 		device ref heci1 on end
 
 		# PCH root ports, from the slot table of the vendor image (DXE 8f4b8f82), which
-		# matches lspci on both B760 boards; not yet checked on this one. FSP removes
+		# matches lspci here too, except RP9, not seen with a card yet. FSP removes
 		# the ones that are empty or that the straps give to another device.
 
 		# Nothing known here, but function 0 of 1c
@@ -152,7 +157,8 @@ chip soc/intel/alderlake
 			}"
 		end
 
-		# PCIEX16(G3), x4. The table also names RP9 for it, chosen by a setup option.
+		# PCIEX16(G3), x4, seen with a card under the vendor firmware. The table also names
+		# RP9 for it, chosen by a setup option.
 		device ref pcie_rp5 on
 			register "pch_pcie_rp[PCH_RP(5)]" = "{
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
@@ -196,8 +202,7 @@ chip soc/intel/alderlake
 		end
 
 		device ref pch_espi on
-			# HWM bases as in the vendor Super I/O table; the vendor decode ranges are
-			# still to be read (lspci -xxx of 00:1f.0)
+			# Same as the vendor firmware (lspci of 00:1f.0), which also decodes 0x80-0x8f
 			register "gen1_dec" = "LPC_IO(0x290, 0x10)"	# HWM
 			register "gen2_dec" = "LPC_IO(0xb00, 0x100)"	# HWM LDN B 2nd base
 			register "gen3_dec" = "LPC_IO(0xa00, 0x80)"	# HWM LDN B 3rd base
@@ -206,7 +211,10 @@ chip soc/intel/alderlake
 				device pnp 2e.0 on		# SIO config port, parent for ACPI SSDT
 					chip superio/nuvoton/nct6791d
 						device pnp 2e.1 off end		# Parallel port
-						device pnp 2e.2 off end		# UART A, off in the vendor table
+						device pnp 2e.2 on		# UART A (COM_DEBUG header), on under the vendor firmware
+							io  0x60 = 0x03f8
+							irq 0x70 = 4
+						end
 						device pnp 2e.3 off end		# UART B
 						device pnp 2e.5 on		# PS/2 KBC
 							io  0x60 = 0x0060
@@ -241,7 +249,7 @@ chip soc/intel/alderlake
 
 		device ref p2sb on end
 
-		# Display audio only, see hda_verb.c
+		# Display audio only, the jacks are on the USB codec
 		device ref hda on
 			register "pch_hda_dsp_enable" = "false"
 			register "pch_hda_idisp_link_tmode" = "HDA_TMODE_8T"

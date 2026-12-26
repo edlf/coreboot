@@ -8,8 +8,9 @@
  * keep their reset or strapped values. Left out: entries that change nothing, and the
  * UARTs, keyboard controller, CIR and hardware monitor, which devicetree.cb sets up.
  *
- * LDN 0x12 CR E0 bits 3 and 4 and CR E1 bit 2 route fan pins; without the first two
- * pwm6 has no output on the B760 boards.
+ * Three registers have the value read under the vendor firmware, which changes them after
+ * the table: global CR 27 and 2D, and LDN 0x12 CR E0. Bits 3 and 4 of the last one and
+ * CR E1 bit 2 route fan pins; the B760 boards need them set for pwm6, here they are clear.
  */
 const struct sio_reg variant_sio_table[] = {
 	/* Global registers */
@@ -20,11 +21,11 @@ const struct sio_reg variant_sio_table[] = {
 	{ SIO_GLOBAL, 0x22, 0x38, 0x38 },
 	{ SIO_GLOBAL, 0x24, 0xff, 0x00 },
 	{ SIO_GLOBAL, 0x25, 0xff, 0x10 },
-	{ SIO_GLOBAL, 0x27, 0x1e, 0x03 },
+	{ SIO_GLOBAL, 0x27, 0xff, 0x00 },
 	{ SIO_GLOBAL, 0x2a, 0xc7, 0x58 },
 	{ SIO_GLOBAL, 0x2b, 0xf8, 0x02 },
 	{ SIO_GLOBAL, 0x2c, 0x7b, 0x2a },
-	{ SIO_GLOBAL, 0x2d, 0xdf, 0x20 },
+	{ SIO_GLOBAL, 0x2d, 0xff, 0x30 },
 	/* LDN 0x01: Parallel port */
 	{ 0x01, 0x30, 0xff, 0x00 },
 	/* LDN 0x07: GPIO6-8 */
@@ -85,7 +86,7 @@ const struct sio_reg variant_sio_table[] = {
 	/* LDN 0x11 */
 	{ 0x11, 0xe0, 0x00, 0x01 },
 	/* LDN 0x12: Fan pin multi-function, power LED */
-	{ 0x12, 0xe0, 0x00, 0x18 },
+	{ 0x12, 0xe0, 0x18, 0x00 },
 	{ 0x12, 0xe2, 0x00, 0x08 },
 	{ 0x12, 0xec, 0x04, 0x00 },
 	{ 0x12, 0xed, 0x40, 0x00 },

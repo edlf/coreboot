@@ -19,7 +19,7 @@ void bootblock_mainboard_early_init(void)
 	uint8_t ldn = SIO_GLOBAL;
 
 	/* First, so that it lights up as early as possible */
-	if (CONFIG(BOARD_ASUS_LGA1700_ERP))
+	if (CONFIG(BOARD_ASUS_LGA1700_SIO_POWER_LED))
 		set_power_led(POWER_LED_STEADY);
 
 	nuvoton_pnp_enter_conf_state(SIO_DEV);

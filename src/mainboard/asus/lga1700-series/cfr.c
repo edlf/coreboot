@@ -640,7 +640,7 @@ static struct sm_obj_form voltages = {
 
 /*
  * The devices that can be turned off, from the variant's board.h. Audio is applied by
- * romstage_fsp_params.c, the others by the variant.
+ * romstage_fsp_params.c, SATA by mainboard.c, the others by the variant.
  */
 #define ONBOARD_DEVICE(_name, _label, _help)			\
 static const struct sm_object _name = SM_DECLARE_BOOL({		\
@@ -729,7 +729,7 @@ static const struct sm_object resizable_bar = SM_DECLARE_BOOL({
 		SM_ENUM_VALUE_END			\
 	}
 
-/* The first two are read by romstage_fsp_params.c, the last through mainboard.c. */
+/* Read by romstage_fsp_params.c, the one of the chipset slots through mainboard.c */
 static const struct sm_object pcie_x16_speed = SM_DECLARE_ENUM({
 	.opt_name	= "pcie_x16_speed",
 	.ui_name	= BOARD_X16_SLOT " slot speed",
@@ -749,6 +749,20 @@ static const struct sm_object pcie_m2_1_speed = SM_DECLARE_ENUM({
 	.values		= PCIE_SPEED_VALUES,
 });
 
+/* The M.2 slot on the CPU's second Gen5 root port (00:01.1), on boards that have one */
+#ifdef BOARD_CPU_M2_GEN5_SLOT
+#define BOARD_CPU_SLOTS	BOARD_X16_SLOT ", " BOARD_CPU_M2_GEN5_SLOT " and " BOARD_CPU_M2_SLOT
+static const struct sm_object pcie_m2_gen5_speed = SM_DECLARE_ENUM({
+	.opt_name	= "pcie_m2_gen5_speed",
+	.ui_name	= BOARD_CPU_M2_GEN5_SLOT " slot speed",
+	.ui_helptext	= "While it is connected to the CPU.",
+	.default_value	= SPEED_AUTO,
+	.values		= PCIE_SPEED_VALUES,
+});
+#else
+#define BOARD_CPU_SLOTS	BOARD_X16_SLOT " and " BOARD_CPU_M2_SLOT
+#endif
+
 static const struct sm_object pcie_pch_speed = SM_DECLARE_ENUM({
 	.opt_name	= "pcie_pch_speed",
 	.ui_name	= "Chipset slots speed",
@@ -761,7 +775,7 @@ static const struct sm_object pcie_pch_speed = SM_DECLARE_ENUM({
 static const struct sm_object pcie_aspm_cpu = SM_DECLARE_ENUM({
 	.opt_name	= "pciexp_aspm_cpu",
 	.ui_name	= "CPU slots power saving (ASPM)",
-	.ui_helptext	= "For " BOARD_X16_SLOT " and " BOARD_CPU_M2_SLOT ". Disable it if a card drops out.",
+	.ui_helptext	= "For " BOARD_CPU_SLOTS ". Disable it if a card drops out.",
 	.default_value	= ASPM_L0S_L1,
 	.values		= (const struct sm_enum_value[]) {
 				{ "Enabled",	ASPM_L0S_L1	},
@@ -816,6 +830,9 @@ static struct sm_obj_form pci_express = {
 	.obj_list = (const struct sm_object *[]) {
 		&resizable_bar,
 		&pcie_x16_speed,
+#ifdef BOARD_CPU_M2_GEN5_SLOT
+		&pcie_m2_gen5_speed,
+#endif
 		&pcie_m2_1_speed,
 		&pcie_pch_speed,
 		&pcie_aspm_cpu,

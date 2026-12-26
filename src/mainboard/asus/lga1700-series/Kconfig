@@ -17,7 +17,7 @@ config BOARD_ASUS_LGA1700_SERIES
 	select SOC_INTEL_RAPTORLAKE_PCH_S	# also the 600-series PCH; Raptor Lake CPUs are supported
 	select SOC_INTEL_COMMON_BLOCK_HDA_VERB
 	select SUPERIO_NUVOTON_COMMON_HWM
-	select SUPERIO_NUVOTON_NCT6791D	# the boards have an NCT6798D (Z690-A: to be confirmed)
+	select SUPERIO_NUVOTON_NCT6791D	# the boards have an NCT6798D
 	select USE_LEGACY_8254_TIMER
 
 # DDR5 boards: the SPD is 1024 bytes, and the XMP 3.0 profiles start at byte 640
@@ -28,12 +28,18 @@ config BOARD_ASUS_LGA1700_DDR5
 config BOARD_ASUS_LGA1700_COM1
 	bool
 
-# Deep S5 (ErP) and the power LED, both in the Super I/O (smihandler.c, power_led.h). The
-# LED is steady and blinks in S3, and on boards without Q-LEDs also during memory init.
-# Not on the ROG STRIX Z690-A: its vendor firmware does both in another way (SMM module
-# d36ddd2d-1c66-4210-b77a-2fd9f920e51f also drives GPP_C20 for ErP). Nor on the ROG STRIX
-# Z790-I, which has a module like it, not traced.
+# Deep S5 (ErP), in the Super I/O (smihandler.c). Not on the ROG STRIX Z790-I yet, which has
+# never been booted; its vendor firmware does the same as on the ROG STRIX Z690-A.
 config BOARD_ASUS_LGA1700_ERP
+	bool
+
+# The power LED is on a pin of the Super I/O (power_led.h). It is steady and blinks in S3,
+# and on boards without Q-LEDs also during memory init.
+config BOARD_ASUS_LGA1700_SIO_POWER_LED
+	bool
+
+# The power LED is on a pin of the PCH (smihandler.c, pch_power_led.h). It blinks in S3.
+config BOARD_ASUS_LGA1700_PCH_POWER_LED
 	bool
 
 # The LAN is the PCH's own controller (Intel I219), which wakes by PME_B0
@@ -77,6 +83,7 @@ config BOARD_ASUS_TUF_B760M_PLUS_D4
 	select BOARD_ASUS_LGA1700_ERP
 	select BOARD_ASUS_LGA1700_PCIE_PM
 	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ASUS_LGA1700_SIO_POWER_LED
 	select BOARD_ASUS_LGA1700_VOLTAGES
 	select BOARD_ROMSIZE_KB_16384
 	select DRIVERS_UART_8250IO
@@ -89,29 +96,40 @@ config BOARD_ASUS_ROG_STRIX_B760_I_GAMING_WIFI
 	select BOARD_ASUS_LGA1700_ERP
 	select BOARD_ASUS_LGA1700_PCIE_PM
 	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ASUS_LGA1700_SIO_POWER_LED
 	select BOARD_ROMSIZE_KB_32768
 	select DRIVERS_UART_8250IO
 
 config BOARD_ASUS_ROG_STRIX_B760_G_GAMING_WIFI
 	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_COM1
 	select BOARD_ASUS_LGA1700_DDR5
 	select BOARD_ASUS_LGA1700_ERP
 	select BOARD_ASUS_LGA1700_QLED
+	select BOARD_ASUS_LGA1700_SIO_POWER_LED
 	select BOARD_ROMSIZE_KB_32768
 	select DRIVERS_UART_8250IO
 
 config BOARD_ASUS_ROG_STRIX_Z690_A_GAMING_WIFI_D4
 	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_COM1
+	select BOARD_ASUS_LGA1700_ERP
+	select BOARD_ASUS_LGA1700_PCH_POWER_LED
+	select BOARD_ASUS_LGA1700_PCIE_PM
 	select BOARD_ASUS_LGA1700_QLED
 	select BOARD_ROMSIZE_KB_32768
+	select DRIVERS_ASMEDIA_ASM1061	# SATA6G_E
+	select DRIVERS_UART_8250IO
 
 config BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
 	select BOARD_ASUS_LGA1700_SERIES
 	select BOARD_ASUS_LGA1700_DDR5
 	select BOARD_ROMSIZE_KB_32768
+	select NO_UART_ON_SUPERIO	# the vendor firmware leaves it off
 
 config BOARD_ASUS_PRIME_Z790M_PLUS
 	select BOARD_ASUS_LGA1700_SERIES
+	select BOARD_ASUS_LGA1700_COM1
 	select BOARD_ASUS_LGA1700_DDR5
 	select BOARD_ASUS_LGA1700_DDR5_XMP
 	select BOARD_ASUS_LGA1700_EE_TURBO_DEFAULT_ON
@@ -119,6 +137,7 @@ config BOARD_ASUS_PRIME_Z790M_PLUS
 	select BOARD_ASUS_LGA1700_PCH_GBE
 	select BOARD_ASUS_LGA1700_PCIE_PM
 	select BOARD_ASUS_LGA1700_SAGV_DEFAULT_ON
+	select BOARD_ASUS_LGA1700_SIO_POWER_LED
 	select BOARD_ROMSIZE_KB_24576	# 8 MiB and 16 MiB chips
 	select DRIVERS_UART_8250IO
 
@@ -232,8 +251,8 @@ config DRIVERS_EFI_MAIN_FW_GUID
 	default "a3f59418-a47d-4e10-b7ea-26279f215f79" if BOARD_ASUS_ROG_STRIX_Z790_I_GAMING_WIFI
 	default "e6a290d7-9436-47af-8940-2593c98cbe66" if BOARD_ASUS_PRIME_Z790M_PLUS
 
-# Default of the setup option "bios_lock"
+# Default of the setup option "bios_lock". Off with the log in flash, which has to stay writable.
 config BOOTMEDIA_SMM_BWP
-	default y
+	default y if !CONSOLE_SPI_FLASH
 
 endif

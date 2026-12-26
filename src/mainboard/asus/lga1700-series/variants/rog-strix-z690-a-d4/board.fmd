@@ -14,9 +14,9 @@ FLASH@0 0x2000000 {
 		CONSOLE@0x991000 CONFIG_CONSOLE_SPI_FLASH_BUFFER_SIZE
 #endif
 		/*
-		 * Serial number and UUID of the board, written at the factory. The blank
-		 * AMI store header in the vendor capsule 4701 is at chip 0x1190ffc, so
-		 * the store spans two 4 KiB sectors. To be confirmed on a dump.
+		 * Serial number and UUID of the board, written at the factory. The AMI
+		 * store header is at chip 0x1190ffc and the records end at 0x1191036
+		 * (flash dump), so the store spans two 4 KiB sectors.
 		 */
 		VENDOR_DMI(PRESERVE)@0xa90000 0x2000
 		/* On the next 64 KiB block, so that updating it never erases VENDOR_DMI */

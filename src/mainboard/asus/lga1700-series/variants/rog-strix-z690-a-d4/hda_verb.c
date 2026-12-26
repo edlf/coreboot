@@ -3,8 +3,8 @@
 #include <device/azalia_device.h>
 
 /*
- * Only the display audio codec: the vendor image has no HD Audio verb table for this
- * board, so its audio jacks are probably on a USB codec, which needs no setup here.
+ * Only the display audio codec: the audio jacks of this board are on a USB codec
+ * (0b05:1a16 on HS02), which needs no setup here.
  */
 static const u32 intel_display_audio_verbs[] = {
 	AZALIA_SUBVENDOR(2, 0x80860101),

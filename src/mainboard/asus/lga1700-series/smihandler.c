@@ -3,11 +3,13 @@
 #include <acpi/acpi.h>
 #include <arch/io.h>
 #include <baseboard/erp_options.h>
+#include <baseboard/pch_power_led.h>
 #include <baseboard/power_led.h>
 #include <baseboard/qled.h>
 #include <commonlib/bsd/bcd.h>
 #include <console/console.h>
 #include <cpu/x86/smm.h>
+#include <delay.h>
 #include <device/mmio.h>
 #include <device/pnp_ops.h>
 #include <intelblocks/pmclib.h>
@@ -17,6 +19,7 @@
 #include <soc/pm.h>
 #include <soc/pmc.h>
 #include <superio/nuvoton/common/nuvoton.h>
+#include <variant/board.h>
 
 #define STANDBY_DEV	PNP_DEV(0x2e, 0x12)
 #define ACPI_DEV	PNP_DEV(0x2e, 0x0a)
@@ -31,6 +34,14 @@
  */
 static void enter_deep_sleep(u8 slp_typ)
 {
+#ifdef BOARD_USB_STANDBY_OFF_PIN
+	/* First, and with the delay, as in the vendor module. gpio.h sets it low on each boot. */
+	const struct pad_config usb_off = PAD_CFG_GPO(BOARD_USB_STANDBY_OFF_PIN, 1, RSMRST);
+
+	gpio_configure_pads(&usb_off, 1);
+	mdelay(1);
+#endif
+
 	nuvoton_pnp_enter_conf_state(DEEP_SLEEP_DEV);
 
 	pnp_set_logical_device(STANDBY_DEV);
@@ -82,13 +93,15 @@ void mainboard_smi_sleep(u8 slp_typ)
 	if (CONFIG(BOARD_ASUS_LGA1700_QLED) && slp_typ == ACPI_S3)
 		keep_cpu_led_off();
 
-	if (!CONFIG(BOARD_ASUS_LGA1700_ERP))
-		return;
-
-	if (slp_typ == ACPI_S3) {
-		set_power_led(POWER_LED_S3);	/* bootblock.c makes it steady again */
-		return;
+	if (CONFIG(BOARD_ASUS_LGA1700_PCH_POWER_LED)) {
+		if (slp_typ == ACPI_S3)
+			pch_power_led_blink();
+		else if (slp_typ == ACPI_S4 || slp_typ == ACPI_S5)
+			pch_power_led_off();
 	}
+
+	if (CONFIG(BOARD_ASUS_LGA1700_SIO_POWER_LED) && slp_typ == ACPI_S3)
+		set_power_led(POWER_LED_S3);	/* bootblock.c makes it steady again */
 
 	if (slp_typ != ACPI_S4 && slp_typ != ACPI_S5)
 		return;

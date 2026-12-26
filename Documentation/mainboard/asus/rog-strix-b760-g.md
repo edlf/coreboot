@@ -1,0 +1,82 @@
+# ASUS ROG STRIX B760-G GAMING WIFI
+
+This is a Micro-ATX LGA1700 (Alder Lake/Raptor Lake) motherboard with the B760 chipset and DDR5
+RAM. The port is based on the [ROG STRIX B760-I GAMING WIFI](rog-strix-b760-i.md).
+
+```{warning}
+This port has never been booted. All board data comes from the vendor BIOS image (1846) and from the
+other B760 boards. Have a full backup and a tested external programmer ready.
+```
+
+## Hardware
+
+| Item | Value |
+|---|---|
+| PCH | B760, Raptor Lake PCH-S (`SOC_INTEL_RAPTORLAKE_PCH_S`) |
+| Memory | DDR5, four DIMMs. SPD addresses 0x50 to 0x53 are assumed |
+| Super I/O | Nuvoton NCT6798D at 0x2E, driven with the `nct6791d` driver |
+| Audio | Realtek ALC1168 (subsystem 0x104387C5) and iGPU HDMI/DP audio |
+| LAN | Intel I226-V 2.5GbE on PCH RP3 |
+| Slots on the CPU | PCIEX16(G5) (00:01.0), M.2_1 (00:06.0) |
+| Slots on the chipset | PCIEX16(G4) x4 (RP5), PCIEX1(G4)_1 (RP15), PCIEX1(G4)_2 (RP16), M.2_2 (RP25), M.2 Wi-Fi (RP4 or CNVi) |
+| SATA | SATA6G_1 to 4 are ports 4 to 7 |
+| Display | DP on DDI B and HDMI on DDI C (from the vendor VBT) |
+| Flash | 32 MiB; BIOS region 0x700000-0x1FFFFFF. Chip and package not known yet |
+
+## Flash layout and flashing
+
+Only the top 16 MiB of the chip are mapped below 4 GiB, so the FMAP, the settings store and the
+memory training cache must sit at 0x1000000 or above. The layout for flashrom:
+
+```text
+01000000:0100ffff mrc_cache
+01010000:0108ffff settings
+01090000:01090fff fmap
+01290000:01291fff serial
+012a0000:01ffffff coreboot
+```
+
+Coming from the vendor firmware, write `mrc_cache`, `settings`, `fmap` and `coreboot`. For
+later updates, `fmap` and `coreboot` are enough, and the settings are kept:
+
+```bash
+flashrom -p internal -l layout.txt -i fmap -i coreboot -N -w coreboot.rom
+```
+
+`serial` holds the board's serial number and UUID, written by the vendor. coreboot reads them from
+there (`DRIVERS_GENERIC_AMI_SMBIOS`). Writing the whole BIOS region erases them.
+
+The build has no descriptor or ME of its own, so only write inside the BIOS region. The Device
+Expansion 2 region (0x3D9000-0x6FFFFF) cannot be read by any master, and `-N` keeps flashrom from
+reading it back. BIOS Lock is on by default, so turn it off in the setup menu before flashing
+internally. The ASUS `.CAP` update file has a 0x1000-byte header in front of the image.
+
+## Before the first flash
+
+- Check the SPD addresses with the vendor firmware (`i2cdetect`). If they are wrong, the board finds no
+  memory and does not boot.
+- Check in the backup that the `BSA_` header is at 0x1290FFC. If not, the layout above is wrong.
+- Start with one DIMM, a monitor on HDMI or DisplayPort, and no cards.
+
+## Debugging
+
+The `COM_DEBUG` header should carry COM1 (0x3F8, 115200 8N1, 3.3 V). Its pinout is not confirmed.
+`CONSOLE_SPI_FLASH` writes the log to the flash chip instead.
+
+### Q-LED boot stages
+
+As on the [TUF GAMING B760M-PLUS D4](tuf-b760m-plus-d4.md#q-led-boot-stages): if the boot hangs, the
+LED that stays lit shows the stage.
+
+### Setup options
+
+Those of the [ROG STRIX B760-I](rog-strix-b760-i.md#setup-options), with these differences:
+
+- **Memory profile:** none, the memory runs at JEDEC speed.
+- **Fans:** CPU_FAN with CPU_OPT, CHA_FAN1, CHA_FAN2 and AIO_PUMP.
+- **Deep power saving:** none, because the CLKREQ# lines of this board are not known. All PCIe clocks
+  always run.
+
+## Status
+
+Everything is untested.

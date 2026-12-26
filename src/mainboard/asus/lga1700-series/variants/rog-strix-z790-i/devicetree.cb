@@ -105,6 +105,8 @@ chip soc/intel/alderlake
 			register "cpu_pcie_rp[CPU_RP(3)]" = "{
 				.flags = PCIE_RP_LTR | PCIE_RP_AER | PCIE_RP_CLK_SRC_UNUSED,
 			}"
+			smbios_slot_desc "SlotTypeM2Socket3" "SlotLengthOther"
+					 "M.2_1" "SlotDataBusWidth4X"
 		end
 
 		# M.2_2 (00:06.0, CPU Gen4 x4, port #5)

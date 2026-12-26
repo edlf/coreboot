@@ -44,7 +44,7 @@ static const struct pcie_pm_port pcie_pm_ports[] = {
  * The messages hung the TUF GAMING B760M-PLUS D4 and the ROG STRIX B760-I while the virtual
  * GPIOs that carry them did not have their virtual wire messages enabled, unlike under the
  * vendor firmware. With them enabled M.2_1 works on both, and on the PRIME Z790M-PLUS. The
- * x16 slot is not tested yet.
+ * x16 slot was tested with a card on the ROG STRIX B760-I.
  */
 struct cpu_pcie_pm_port {
 	const char *opt_name;	/* Bool setup option */

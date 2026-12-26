@@ -20,7 +20,7 @@ devices work (see Status). Keep a full backup and an external programmer ready.
 | Audio | Realtek ALC1168 (subsystem 0x104387C5) and iGPU HDMI/DP audio |
 | LAN | Intel I226-V 2.5GbE on PCH RP3 |
 | Wi-Fi | M.2 E-key slot on PCH RP4, for a PCIe card or a CNVi module |
-| Storage | M.2_1 on the CPU (00:06.0), M.2_2 on PCH RP25, SATA |
+| Storage | M.2_1 on the CPU (00:06.0), M.2_2 on PCH RP25, SATA6G_1 to 4 (ports 4 to 7) |
 | Display | DP on DDI B and HDMI on DDI C (from the vendor VBT, the same file as on the TUF) |
 | Flash | XMC XM25QH256C, 32 MiB, WSON-8; BIOS region 0x700000-0x1FFFFFF |
 
@@ -111,7 +111,7 @@ The options are those of the [TUF](tuf-b760m-plus-d4.md#setup-options), with the
 - **Voltages:** none.
 - **Fans:** CPU fan, one chassis fan (CHA_FAN) and the AIO pump. Fan type: PWM by default for
   CPU_FAN, automatic detection for the other two.
-- **Onboard Devices:** audio, the Intel LAN, and Wi-Fi and Bluetooth of the M.2 Wi-Fi slot.
+- **Onboard Devices:** audio, the Intel LAN, SATA, and Wi-Fi and Bluetooth of the M.2 Wi-Fi slot.
   Wi-Fi off removes a CNVi module, or cuts the PCIe link of a card.
   Bluetooth off turns off the CNVi Bluetooth core and USB2 port HS14, which a card uses for it.
 - **PCI Express:** link speed for the PCIEX16(G5) slot, M.2_1 and the chipset slots, and ASPM

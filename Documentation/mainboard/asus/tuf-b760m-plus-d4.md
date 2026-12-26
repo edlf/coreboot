@@ -24,6 +24,9 @@ tested yet (see Status). Keep a full backup and an external programmer ready.
 | Audio | Realtek ALC897 (subsystem 0x10438841) and iGPU HDMI/DP audio |
 | LAN | Realtek RTL8125 2.5GbE on PCH RP3 |
 | USB | PCH xHCI plus an ASMedia ASM2142 on PCH RP1 |
+| Slots on the CPU | PCIEX16(G5) (00:01.0), M.2_1 (00:06.0) |
+| Slots on the chipset | PCIEX16(G4) x4 (RP5), PCIEX1(G4) (RP15), M.2_2 (RP25) |
+| SATA | SATA6G_1 to 4 are ports 4 to 7 |
 | Display | DP on DDI B and HDMI on DDI C (from the vendor VBT) |
 | Flash | GigaDevice GD25B128ESIG, 16 MiB, SOIC-8 (208 mil); BIOS region 0x500000-0xFFFFFF |
 
@@ -107,7 +110,7 @@ entries and Secure Boot keys go too.
   - CPU Input: 1.500 to 2.100 V (default 1.800 V)
   - PLL Termination: 0.800 to 1.800 V (default 1.050 V)
   - CPU 1.8V Small Rail, PCH Core, PCH 1.05V and PCH 1.8V: default or +0.1 V
-- **Onboard Devices:** turn the audio, LAN or ASMedia USB controller off. All are on by default.
+- **Onboard Devices:** turn the audio, LAN, SATA or ASMedia USB controller off. All are on by default.
 - **Resizable BAR:** on by default, up to 64 GiB. Lets the CPU reach all the memory of a graphics
   card at once.
 - **VT-d:** the IOMMU, on by default.
@@ -126,7 +129,7 @@ entries and Secure Boot keys go too.
   the chipset.
 - **M.2_1 deep power saving:** L1.1 and L1.2, on by default. If the board does not start with a
   drive in M.2_1, take the drive out and turn the option off: clearing CMOS turns it on again.
-- **PCIEX16_1 deep power saving:** the same for the x16 slot, on by default, not yet tested on this
+- **PCIEX16(G5) deep power saving:** the same for the x16 slot, on by default, not yet tested on this
   board. A card that does not pull CLKREQ# low at power-on is left without it.
 - **SATA hot plug:** off by default.
 - **ErP Ready:** on by default. Cuts most of the standby power when the board is off or hibernating;
@@ -156,11 +159,12 @@ entries and Secure Boot keys go too.
 
 - With `CONSOLE_SPI_FLASH`, the boot stops when the APs write to the flash console during the
   ramstage MTRR update. Use another console, or keep the APs from writing to flash.
-- L1.1 and L1.2 are only available for M.2_1 and PCIEX16_1. They need CLKREQ#, and which lines the
+- L1.1 and L1.2 are only available for M.2_1 and PCIEX16(G5). They need CLKREQ#, and which lines the
   chipset slots and the LAN use, if any, is not known.
 
 ### Untested
 
+- PCIEX16(G4), PCIEX1(G4) and M.2_2
 - The maximum XMP speed, and the return to JEDEC speed after a hang
 - USB ports
 - Fan curves under load (PECI-driven, set up in ramstage)

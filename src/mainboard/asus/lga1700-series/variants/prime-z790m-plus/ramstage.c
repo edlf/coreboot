@@ -31,16 +31,14 @@ void variant_silicon_init_params(FSP_S_CONFIG *params)
 }
 
 /*
- * LAN and SATA: functions of the PCH; with the device gone the SoC code sets FSP-S
- * PchLanEnable or SataEnable off. Wi-Fi: the same with CnviMode (and CnviBtCore), for a
- * CNVi module in the M.2 Wi-Fi slot; a PCIe card there is handled below.
+ * LAN: a function of the PCH; with the device gone the SoC code sets FSP-S PchLanEnable
+ * off. Wi-Fi: the same with CnviMode (and CnviBtCore), for a CNVi module in the M.2 Wi-Fi
+ * slot; a PCIe card there is handled below.
  */
 void variant_soc_devices(void)
 {
 	if (!get_uint_option("onboard_lan", 1))
 		DEV_PTR(gbe)->enabled = 0;
-	if (!get_uint_option("onboard_sata", 1))
-		DEV_PTR(sata)->enabled = 0;
 	if (!get_uint_option("onboard_wifi", 1))
 		DEV_PTR(cnvi_wifi)->enabled = 0;
 }
